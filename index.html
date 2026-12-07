@@ -30,6 +30,8 @@ h1{font-size:28px;margin:0;font-weight:900;letter-spacing:-.02em}
 .sl input{display:block;width:100%;height:26px;margin:4px 0 0;-webkit-appearance:none;appearance:none;border-radius:13px;border:2px solid var(--line);outline:none}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--text);box-shadow:0 2px 4px #0004}
 .sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--text)}
+#toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;background:var(--accent);color:#fff;border-radius:18px;padding:13px 16px;font-weight:800;font-size:15px;box-shadow:0 6px 18px #0005;transform:translateY(-140%);transition:transform .25s;cursor:pointer;display:flex;align-items:center;gap:10px}
+#toast.show{transform:translateY(0)}#toast .te{font-size:26px}
 #sl-v{background:linear-gradient(90deg,var(--line),var(--accent))}
 #sl-h{background:linear-gradient(90deg,hsl(0,80%,55%),hsl(60,80%,55%),hsl(120,80%,50%),hsl(180,80%,50%),hsl(240,80%,60%),hsl(300,80%,55%),hsl(360,80%,55%))}
 .prevrow{display:flex;gap:10px;margin:0 0 12px}.prevrow .tile{flex:1;min-height:70px;padding:8px 4px;cursor:default}.prevrow .tile .e{font-size:26px}
@@ -134,6 +136,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 </section>
 
 <div id="msg"></div>
+<div id="toast" role="status"></div>
 <div id="diag" style="color:var(--muted);font-size:12px;margin-top:6px;word-break:break-word"></div>
 
 <nav>
@@ -170,6 +173,9 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
     <div class="lbl">Sound effects</div>
     <div class="seg" id="s-sound"></div>
     <label class="sl" id="vol-wrap">Volume<input type="range" id="sl-v" min="0" max="100" step="1"></label>
+    <div class="lbl">Icon badge</div>
+    <div class="seg" id="s-badge"></div>
+    <p style="margin:6px 0 10px;font-size:12px;color:var(--muted)">Shows how many items are needed on the app icon. Works for the Home Screen app on iOS 16.4 or newer, and updates whenever the app is open.</p>
     <p style="margin:0 0 4px;font-size:13px">Saved on this phone only, so you and your girlfriend can each pick your own.</p>
     <button class="btn" id="setdone" type="button">Done</button>
   </div>
@@ -203,7 +209,7 @@ const STARTERS=[["toilet-paper","🧻","Toilet paper"],["paper-towels","🧾","P
 
 const $=id=>document.getElementById(id);
 const say=t=>{$("msg").textContent=t||""};
-let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null;
+let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null,synced=false,prevNeeded={};
 
 try{who=localStorage.getItem("supplies-who")||""}catch(e){}
 
@@ -286,7 +292,7 @@ function renderHist(){
     h.appendChild(b);
   });
 }
-function render(){renderGrid();renderList();renderHist()}
+function render(){renderGrid();renderList();renderHist();updateBadge()}
 
 function setNeeded(i,v){
   sfx(v?"on":"off");
@@ -409,13 +415,29 @@ $("eddel").onclick=()=>{
 };
 
 const ACCENTS=[{n:"Orange",c:"#ff6b35",d:"#c94d1c",h:18},{n:"Blue",c:"#3b82f6",d:"#2358b8",h:217},{n:"Green",c:"#22a06b",d:"#167a50",h:158},{n:"Pink",c:"#ec4899",d:"#b22d74",h:330},{n:"Purple",c:"#8b5cf6",d:"#5f3dc4",h:258},{n:"Teal",c:"#14b8a6",d:"#0e8a7c",h:173}];
-let cfg={theme:"auto",accent:0,tiles:"rainbow",sound:"on",vol:70};
-try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent";if(c.sound==="off")cfg.sound="off";if(Number.isFinite(c.vol))cfg.vol=Math.max(0,Math.min(100,c.vol))}catch(e){}
+let cfg={theme:"auto",accent:0,tiles:"rainbow",sound:"on",vol:70,badge:"off"};
+try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent";if(c.sound==="off")cfg.sound="off";if(c.badge==="on")cfg.badge="on";if(Number.isFinite(c.vol))cfg.vol=Math.max(0,Math.min(100,c.vol))}catch(e){}
 function applyCfg(){
   const r=document.documentElement,a=ACCENTS[cfg.accent];
   if(cfg.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",cfg.theme);
   r.style.setProperty("--accent",a.c);r.style.setProperty("--accent-d",a.d);
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",a.c);
+}
+let toastTimer=null;
+function toast(emoji,text){
+  const t=$("toast");t.textContent="";
+  const e=document.createElement("span");e.className="te";e.textContent=emoji;
+  const x=document.createElement("span");x.textContent=text;
+  t.append(e,x);t.classList.add("show");sfx("alert");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),5000);
+}
+$("toast").onclick=()=>{clearTimeout(toastTimer);$("toast").classList.remove("show")};
+function updateBadge(){
+  try{
+    if(!navigator.setAppBadge)return;
+    const n=cfg.badge==="on"?items.filter(i=>i.needed).length:0;
+    if(n>0)navigator.setAppBadge(n);else navigator.clearAppBadge();
+  }catch(e){}
 }
 let AC=null;
 function sfx(k){
@@ -429,6 +451,7 @@ function sfx(k){
     if(k==="on"){N(523,0,.12,"triangle");N(784,.07,.2,"triangle")}
     else if(k==="off"){N(659,0,.1,"triangle");N(440,.07,.18,"triangle")}
     else if(k==="bought"){N(784,0,.1,"square",.09);N(1047,.08,.28,"square",.09)}
+    else if(k==="alert"){N(880,0,.14,"sine");N(1319,.13,.32,"sine")}
     else if(k==="add"){N(587,0,.09,"triangle");N(880,.06,.09,"triangle");N(1175,.12,.2,"triangle")}
     else{N(900,0,.06,"sine",.18)}
   }catch(e){}
@@ -436,12 +459,13 @@ function sfx(k){
 function saveCfg(){try{localStorage.setItem("supplies-cfg",JSON.stringify(cfg))}catch(e){}}
 function seg(id,opts,key){
   const el=$(id);el.textContent="";
-  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();renderGrid();if(key==="sound")sfx("on")};el.appendChild(b)});
+  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();renderGrid();if(key==="sound")sfx("on");if(key==="badge"){if(v==="on"&&window.Notification&&Notification.permission==="default"){try{Notification.requestPermission().then(updateBadge)}catch(e){}}updateBadge()}};el.appendChild(b)});
 }
 function buildSettings(){
   seg("s-theme",[["auto","Auto"],["light","☀️ Light"],["dark","🌙 Dark"]],"theme");
   seg("s-tiles",[["rainbow","🌈 Rainbow"],["accent","One color"]],"tiles");
   $("sl-v").value=cfg.vol;$("vol-wrap").style.opacity=cfg.sound==="off"?".4":"1";
+  seg("s-badge",[["on","🔴 On"],["off","Off"]],"badge");
   seg("s-sound",[["on","🔊 On"],["off","🔇 Off"]],"sound");
   const sw=$("s-accent");sw.textContent="";
   ACCENTS.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.style.background=a.c;b.setAttribute("aria-label",a.n);if(cfg.accent===i)b.className="act";b.onclick=()=>{cfg.accent=i;saveCfg();applyCfg();buildSettings();renderGrid()};sw.appendChild(b)});
@@ -465,7 +489,18 @@ if(firebaseConfig.apiKey.startsWith("PASTE")){
   hcol=collection(db,"history");
   onSnapshot(col,snap=>{
     loaded=true;say("");
-    items=snap.docs.map(d=>({...d.data(),id:d.id}));
+    const fromCache=!!(snap.metadata&&snap.metadata.fromCache);
+    const incoming=snap.docs.map(d=>({...d.data(),id:d.id}));
+    if(!fromCache){
+      if(synced){
+        const fresh=incoming.filter(x=>x.needed&&!prevNeeded[x.id]&&x.by&&x.by!==who&&!(snap.docs.find(d=>d.id===x.id).metadata||{}).hasPendingWrites);
+        if(fresh.length===1)toast(fresh[0].emoji||"🛒",fresh[0].by+" added "+fresh[0].name);
+        else if(fresh.length>1)toast("🛒",fresh[0].by+" added "+fresh.length+" items");
+      }
+      synced=true;
+    }
+    prevNeeded={};incoming.forEach(x=>{prevNeeded[x.id]=!!x.needed});
+    items=incoming;
     if(snap.empty&&!seeded&&!(snap.metadata&&snap.metadata.fromCache)){seeded=true;STARTERS.forEach(([id,emoji,name],n)=>setDoc(doc(col,id),{emoji,name,order:n+1},{merge:true}))}
     sErr="";srcInfo=(snap.metadata&&snap.metadata.fromCache)?" · cached":" · live";render();diag();
   },err=>{sErr=err.code+" "+String(err.message||"").slice(0,100);say("Couldn’t load: "+err.code);diag()});
