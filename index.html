@@ -24,11 +24,25 @@ h1{font-size:28px;margin:0;font-weight:900;letter-spacing:-.02em}
 .view{display:none}.view.show{display:block}
 .hint{color:var(--muted);font-size:14px;margin:0 2px 12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.tile{position:relative;border:3px solid hsl(var(--h),70%,60%);background:hsl(var(--h),var(--tile-s),var(--tile-l));border-radius:22px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;font:inherit;color:var(--text);cursor:pointer;box-shadow:0 4px 0 hsl(var(--h),60%,52%);transition:transform .08s,box-shadow .08s}
-.tile:active{transform:translateY(3px);box-shadow:0 1px 0 hsl(var(--h),60%,52%)}
+.tile{position:relative;border:3px solid hsl(var(--h),calc(var(--k,1)*70%),60%);background:hsl(var(--h),calc(var(--k,1)*var(--tile-s)),var(--tile-l));border-radius:22px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;font:inherit;color:var(--text);cursor:pointer;box-shadow:0 4px 0 hsl(var(--h),calc(var(--k,1)*60%),52%);transition:transform .08s,box-shadow .08s}
+.csw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.csw button{width:34px;height:34px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0;font-size:11px;font-weight:900;color:#fff;cursor:pointer}.csw button.sel{box-shadow:0 0 0 3px var(--text)}.csw .auto{background:conic-gradient(#ff5a5a,#ffd24a,#5adf7a,#4ab4ff,#b06bff,#ff5a5a)}
+.sl{display:block;margin:2px 0 10px;font-size:12px;font-weight:800;color:var(--muted)}
+.sl input{display:block;width:100%;height:26px;margin:4px 0 0;-webkit-appearance:none;appearance:none;border-radius:13px;border:2px solid var(--line);outline:none}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--text);box-shadow:0 2px 4px #0004}
+.sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--text)}
+#sl-h{background:linear-gradient(90deg,hsl(0,80%,55%),hsl(60,80%,55%),hsl(120,80%,50%),hsl(180,80%,50%),hsl(240,80%,60%),hsl(300,80%,55%),hsl(360,80%,55%))}
+.prevrow{display:flex;gap:10px;margin:0 0 12px}.prevrow .tile{flex:1;min-height:70px;padding:8px 4px;cursor:default}.prevrow .tile .e{font-size:26px}
+.dd{border:2px solid var(--line);border-radius:16px;margin:0 0 10px;padding:0 12px;background:var(--card)}
+.dd summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:800;display:flex;align-items:center;gap:8px}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .15s}
+.dd[open] summary::after{transform:rotate(180deg)}
+.dd[open]{padding-bottom:6px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:13px;font-size:18px}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 hsl(var(--h),calc(var(--k,1)*60%),52%)}
 .tile .e{font-size:36px;line-height:1}
 .tile .n{font-size:13px;font-weight:800;text-align:center;line-height:1.15}
-.tile.on{background:hsl(var(--h),75%,50%);color:#fff;border-color:hsl(var(--h),75%,38%);box-shadow:0 4px 0 hsl(var(--h),75%,32%)}
+.tile.on{background:hsl(var(--h),calc(var(--k,1)*75%),50%);color:#fff;border-color:hsl(var(--h),calc(var(--k,1)*75%),38%);box-shadow:0 4px 0 hsl(var(--h),calc(var(--k,1)*75%),32%)}
 .tile.pop{animation:pop .35s}
 .tile .ck{position:absolute;top:-8px;right:-6px;background:var(--ok);color:#fff;width:26px;height:26px;border-radius:50%;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
 .tile .x{position:absolute;top:-8px;right:-6px;background:var(--accent);color:#fff;width:26px;height:26px;border-radius:50%;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
@@ -80,6 +94,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
 .modal{background:var(--card);border-radius:24px;padding:22px;width:100%;max-width:340px}
 .modal h2{margin:0 0 6px;font-size:22px}
+#edov h2{margin-bottom:16px}#edov #ednm{margin-bottom:14px}.dd .prevrow{margin:2px 0 12px}
 .modal p{margin:0 0 14px;color:var(--muted)}
 .modal .btn{width:100%;margin-top:10px}
 .modal{max-height:90vh;overflow:auto}
@@ -130,7 +145,13 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
   <div class="modal">
     <h2>Edit tile</h2>
     <input id="ednm" placeholder="Name" autocomplete="off" maxlength="30">
-    <div class="picker" id="edpicker"></div>
+    <details class="dd" id="ddE"><summary>Emoji <span class="chip" id="sumE"></span></summary><div class="picker" id="edpicker"></div></details>
+    <details class="dd" id="ddC"><summary>Color <span class="chip" id="sumC"></span></summary>
+      <div class="prevrow"><div class="tile" id="pv1"><span class="e"></span><span class="n">Not needed</span></div><div class="tile on" id="pv2"><span class="e"></span><span class="n">Needed</span></div></div>
+      <div class="csw" id="edcolors"></div>
+      <label class="sl">Color<input type="range" id="sl-h" min="0" max="360" step="1"></label>
+      <label class="sl">Vibrancy<input type="range" id="sl-s" min="0" max="140" step="1"></label>
+    </details>
     <button class="btn" id="edsave" type="button">Save</button>
     <div class="edrow"><button class="ghost" id="edcancel" type="button">Cancel</button><button class="ghost danger" id="eddel" type="button">Delete tile</button></div>
   </div>
@@ -161,7 +182,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,updateDoc,deleteField,deleteDoc,addDoc,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ====== PASTE YOUR FIREBASE CONFIG HERE (replace the whole object) ======
 const firebaseConfig = {
@@ -212,7 +233,7 @@ function renderGrid(){
   items.slice().sort((a,b)=>(a.order||0)-(b.order||0)).forEach(i=>{
     const b=document.createElement("button");b.type="button";
     b.className="tile"+(i.needed&&!editing?" on":"")+(popId===i.id?" pop":"");
-    b.style.setProperty("--h",hue(i.name||i.id));
+    b.style.setProperty("--h",Number.isFinite(i.hue)?i.hue:hue(i.name||i.id));b.style.setProperty("--k",Number.isFinite(i.sat)?i.sat:1);
     const e=document.createElement("span");e.className="e";e.textContent=i.emoji||"🛒";
     const n=document.createElement("span");n.className="n";n.textContent=i.name;
     b.append(e,n);
@@ -340,19 +361,37 @@ function setPick(e){pick=e;$("emo").textContent=e;$("picker").classList.remove("
 $("emo").onclick=()=>{const p=$("picker");p.classList.toggle("show");if(p.classList.contains("show"))renderAdd()};
 renderAdd();
 
-let edItem=null,edEmoji="🛒",delArmed=false;
-const renderEd=makePicker("edpicker",()=>edEmoji,e=>{edEmoji=e;renderEd()});
+let edItem=null,edEmoji="🛒",delArmed=false,edHue=null,edSat=null;
+const HUES=[4,24,45,90,150,175,200,225,265,300,330];
+function curHue(){return edHue!==null?edHue:hue((edItem&&(edItem.name||edItem.id))||"")}
+function renderColors(){
+  const r=$("edcolors");r.textContent="";
+  const mk=(h,label)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);
+    if(h===null){b.className="auto";b.textContent="A"}else b.style.background="hsl("+h+",75%,50%)";
+    if(edHue===h)b.classList.add("sel");
+    b.onclick=()=>{edHue=h;if(h===null)edSat=null;renderColors()};r.appendChild(b)};
+  mk(null,"Automatic color");HUES.forEach(h=>mk(h,"Color "+h));
+  const h=curHue(),k=edSat===null?1:edSat;
+  $("sl-h").value=Math.round(h);$("sl-s").value=Math.round(k*100);
+  $("sl-s").style.background="linear-gradient(90deg,hsl("+h+",0%,60%),hsl("+h+",100%,50%))";
+  [$("pv1"),$("pv2")].forEach(p=>{p.style.setProperty("--h",h);p.style.setProperty("--k",k);p.querySelector(".e").textContent=edEmoji});
+  $("sumE").textContent=edEmoji;$("sumC").style.background="hsl("+h+","+Math.min(100,k*75)+"%,50%)";$("sumC").style.width="26px"
+}
+$("sl-h").oninput=e=>{edHue=Number(e.target.value);renderColors()};
+$("sl-s").oninput=e=>{edSat=Number(e.target.value)/100;if(edHue===null)edHue=curHue();renderColors()};
+const renderEd0=makePicker("edpicker",()=>edEmoji,e=>{edEmoji=e;renderEd()});
+function renderEd(){renderEd0();if(edItem)renderColors()}
 function openEdit(i){
-  edItem=i;edEmoji=i.emoji||"🛒";delArmed=false;
+  edItem=i;edEmoji=i.emoji||"🛒";delArmed=false;edHue=Number.isFinite(i.hue)?i.hue:null;edSat=Number.isFinite(i.sat)?i.sat:null;
   $("ednm").value=i.name||"";$("eddel").textContent="Delete tile";
-  renderEd();$("edov").classList.add("show");
+  $("ddE").open=false;$("ddC").open=false;renderEd();renderColors();$("edov").classList.add("show");
 }
 function closeEdit(){$("edov").classList.remove("show");edItem=null}
 $("edcancel").onclick=closeEdit;
 $("edsave").onclick=()=>{
   const sp=splitEmoji($("ednm").value);const v=sp.name;if(!v||!edItem)return;
   const id=edItem.id,em=sp.emoji||edEmoji;closeEdit();
-  updateDoc(doc(col,id),{name:v,emoji:em}).catch(err=>say("Couldn’t save: "+err.code));
+  updateDoc(doc(col,id),{name:v,emoji:em,hue:edHue===null?deleteField():edHue,sat:(edSat===null||edHue===null)?deleteField():edSat}).catch(err=>say("Couldn’t save: "+err.code));
 };
 $("eddel").onclick=()=>{
   if(!edItem)return;
@@ -386,7 +425,7 @@ $("setdone").onclick=()=>$("setov").classList.remove("show");
 applyCfg();
 
 let sErr="",hErr="",srcInfo="";
-function diag(){$("diag").textContent=(sErr?"Tiles error: "+sErr+" · ":"")+(hErr?"History error: "+hErr+" · ":"")+(firebaseConfig.projectId||"demo")+" · "+items.length+" tiles, "+hist.length+" history"+srcInfo}
+function diag(){$("diag").textContent=(sErr?"Tiles error: "+sErr:"")+(sErr&&hErr?" · ":"")+(hErr?"History error: "+hErr:"")}
 renderWho();render();diag();
 if(!who)askName();
 
