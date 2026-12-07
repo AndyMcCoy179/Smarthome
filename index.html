@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Supplies">
 <meta name="theme-color" content="#ff6b35">
 <title>Home Supplies</title>
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{--bg:#fff7ec;--card:#fff;--text:#2a1f14;--muted:#8a7a68;--line:#f0dfc8;--accent:#ff6b35;--ok:#2bb673;--accent-d:#c94d1c;--tile-s:85%;--tile-l:90%}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1712;--card:#2a231b;--text:#fbf1e3;--muted:#b3a38f;--line:#3d3226;--tile-s:35%;--tile-l:24%}}
@@ -401,8 +402,8 @@ if(firebaseConfig.apiKey.startsWith("PASTE")){
     if(snap.empty&&!seeded&&!(snap.metadata&&snap.metadata.fromCache)){seeded=true;STARTERS.forEach(([id,emoji,name],n)=>setDoc(doc(col,id),{emoji,name,order:n+1},{merge:true}))}
     sErr="";srcInfo=(snap.metadata&&snap.metadata.fromCache)?" · cached":" · live";render();diag();
   },err=>{sErr=err.code+" "+String(err.message||"").slice(0,100);say("Couldn’t load: "+err.code);diag()});
-  onSnapshot(query(hcol,orderBy("at","desc"),limit(30)),snap=>{
-    hist=snap.docs.map(d=>({...d.data(),id:d.id}));
+  onSnapshot(hcol,snap=>{
+    hist=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(Number(b.at)||0)-(Number(a.at)||0)).slice(0,50);
     hErr="";renderHist();diag();
   },err=>{hErr=err.code+" "+String(err.message||"").slice(0,100);diag()});
 }
