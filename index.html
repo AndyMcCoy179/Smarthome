@@ -30,6 +30,7 @@ h1{font-size:28px;margin:0;font-weight:900;letter-spacing:-.02em}
 .sl input{display:block;width:100%;height:26px;margin:4px 0 0;-webkit-appearance:none;appearance:none;border-radius:13px;border:2px solid var(--line);outline:none}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--text);box-shadow:0 2px 4px #0004}
 .sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--text)}
+#sl-v{background:linear-gradient(90deg,var(--line),var(--accent))}
 #sl-h{background:linear-gradient(90deg,hsl(0,80%,55%),hsl(60,80%,55%),hsl(120,80%,50%),hsl(180,80%,50%),hsl(240,80%,60%),hsl(300,80%,55%),hsl(360,80%,55%))}
 .prevrow{display:flex;gap:10px;margin:0 0 12px}.prevrow .tile{flex:1;min-height:70px;padding:8px 4px;cursor:default}.prevrow .tile .e{font-size:26px}
 .dd{border:2px solid var(--line);border-radius:16px;margin:0 0 10px;padding:0 12px;background:var(--card)}
@@ -166,6 +167,9 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
     <div class="sw" id="s-accent"></div>
     <div class="lbl">Tile colors</div>
     <div class="seg" id="s-tiles"></div>
+    <div class="lbl">Sound effects</div>
+    <div class="seg" id="s-sound"></div>
+    <label class="sl" id="vol-wrap">Volume<input type="range" id="sl-v" min="0" max="100" step="1"></label>
     <p style="margin:0 0 4px;font-size:13px">Saved on this phone only, so you and your girlfriend can each pick your own.</p>
     <button class="btn" id="setdone" type="button">Done</button>
   </div>
@@ -285,14 +289,17 @@ function renderHist(){
 function render(){renderGrid();renderList();renderHist()}
 
 function setNeeded(i,v){
+  sfx(v?"on":"off");
   const p=v?{needed:true,at:Date.now(),by:who||""}:{needed:false};
   updateDoc(doc(col,i.id),p).catch(err=>say("Couldn’t save: "+err.code));
 }
 function bought(i){
+  sfx("bought");
   updateDoc(doc(col,i.id),{needed:false}).catch(err=>say("Couldn’t save: "+err.code));
   addDoc(hcol,{itemId:i.id,name:i.name,emoji:i.emoji||"🛒",by:who||"",addedBy:i.by||"",at:Date.now()}).catch(err=>say("Couldn’t log: "+err.code));
 }
 function readd(x){
+  sfx("on");
   const base=items.find(i=>i.id===x.itemId);
   const p={needed:true,at:Date.now(),by:who||""};
   if(!base){p.name=x.name;p.emoji=x.emoji||"🛒";p.order=Date.now()}
@@ -300,6 +307,7 @@ function readd(x){
 }
 function addItem(){
   const sp=splitEmoji($("newname").value);const v=sp.name;if(!v)return;
+  sfx("add");
   addDoc(col,{name:v,emoji:sp.emoji||pick,needed:true,order:Date.now(),at:Date.now(),by:who||""}).then(()=>{$("newname").value="";setPick("🛒");say("")}).catch(err=>say("Couldn’t add: "+err.code));
 }
 $("edit").onclick=()=>{editing=!editing;say(editing?"Tap a tile to rename it, change its emoji, or delete it.":"");renderGrid()};
@@ -390,7 +398,7 @@ function closeEdit(){$("edov").classList.remove("show");edItem=null}
 $("edcancel").onclick=closeEdit;
 $("edsave").onclick=()=>{
   const sp=splitEmoji($("ednm").value);const v=sp.name;if(!v||!edItem)return;
-  const id=edItem.id,em=sp.emoji||edEmoji;closeEdit();
+  sfx("tick");const id=edItem.id,em=sp.emoji||edEmoji;closeEdit();
   updateDoc(doc(col,id),{name:v,emoji:em,hue:edHue===null?deleteField():edHue,sat:(edSat===null||edHue===null)?deleteField():edSat}).catch(err=>say("Couldn’t save: "+err.code));
 };
 $("eddel").onclick=()=>{
@@ -401,25 +409,45 @@ $("eddel").onclick=()=>{
 };
 
 const ACCENTS=[{n:"Orange",c:"#ff6b35",d:"#c94d1c",h:18},{n:"Blue",c:"#3b82f6",d:"#2358b8",h:217},{n:"Green",c:"#22a06b",d:"#167a50",h:158},{n:"Pink",c:"#ec4899",d:"#b22d74",h:330},{n:"Purple",c:"#8b5cf6",d:"#5f3dc4",h:258},{n:"Teal",c:"#14b8a6",d:"#0e8a7c",h:173}];
-let cfg={theme:"auto",accent:0,tiles:"rainbow"};
-try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent"}catch(e){}
+let cfg={theme:"auto",accent:0,tiles:"rainbow",sound:"on",vol:70};
+try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent";if(c.sound==="off")cfg.sound="off";if(Number.isFinite(c.vol))cfg.vol=Math.max(0,Math.min(100,c.vol))}catch(e){}
 function applyCfg(){
   const r=document.documentElement,a=ACCENTS[cfg.accent];
   if(cfg.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",cfg.theme);
   r.style.setProperty("--accent",a.c);r.style.setProperty("--accent-d",a.d);
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",a.c);
 }
+let AC=null;
+function sfx(k){
+  if(cfg.sound==="off"||cfg.vol<=0)return;
+  const VS=Math.pow(cfg.vol/70,2);
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const t=AC.currentTime;
+    const N=(f,st,d,type,vol)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(.0001,t+st);g.gain.exponentialRampToValueAtTime(Math.max(.0002,(vol||.22)*VS),t+st+.012);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(AC.destination);o.start(t+st);o.stop(t+st+d+.03)};
+    if(k==="on"){N(523,0,.12,"triangle");N(784,.07,.2,"triangle")}
+    else if(k==="off"){N(659,0,.1,"triangle");N(440,.07,.18,"triangle")}
+    else if(k==="bought"){N(784,0,.1,"square",.09);N(1047,.08,.28,"square",.09)}
+    else if(k==="add"){N(587,0,.09,"triangle");N(880,.06,.09,"triangle");N(1175,.12,.2,"triangle")}
+    else{N(900,0,.06,"sine",.18)}
+  }catch(e){}
+}
 function saveCfg(){try{localStorage.setItem("supplies-cfg",JSON.stringify(cfg))}catch(e){}}
 function seg(id,opts,key){
   const el=$(id);el.textContent="";
-  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();renderGrid()};el.appendChild(b)});
+  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();renderGrid();if(key==="sound")sfx("on")};el.appendChild(b)});
 }
 function buildSettings(){
   seg("s-theme",[["auto","Auto"],["light","☀️ Light"],["dark","🌙 Dark"]],"theme");
   seg("s-tiles",[["rainbow","🌈 Rainbow"],["accent","One color"]],"tiles");
+  $("sl-v").value=cfg.vol;$("vol-wrap").style.opacity=cfg.sound==="off"?".4":"1";
+  seg("s-sound",[["on","🔊 On"],["off","🔇 Off"]],"sound");
   const sw=$("s-accent");sw.textContent="";
   ACCENTS.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.style.background=a.c;b.setAttribute("aria-label",a.n);if(cfg.accent===i)b.className="act";b.onclick=()=>{cfg.accent=i;saveCfg();applyCfg();buildSettings();renderGrid()};sw.appendChild(b)});
 }
+$("sl-v").oninput=e=>{cfg.vol=Number(e.target.value);saveCfg()};
+$("sl-v").onchange=()=>sfx("on");
 $("gear").onclick=()=>{buildSettings();$("setov").classList.add("show")};
 $("setdone").onclick=()=>$("setov").classList.remove("show");
 applyCfg();
