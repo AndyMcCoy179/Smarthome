@@ -43,6 +43,8 @@ h1{font-size:28px;margin:0;font-weight:900;letter-spacing:-.02em}
 .dd[open] summary::after{transform:rotate(180deg)}
 .dd[open]{padding-bottom:6px}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:13px;font-size:18px}
+.tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tile.drag-ph{opacity:.25}
 .tile:active{transform:translateY(3px);box-shadow:0 1px 0 hsl(var(--h),calc(var(--k,1)*60%),52%)}
 .tile .e{font-size:36px;line-height:1}
 .tile .n{font-size:13px;font-weight:800;text-align:center;line-height:1.15}
@@ -85,6 +87,9 @@ input{flex:1;min-width:0;padding:13px 14px;border-radius:16px;border:2px solid v
 .row .by{font-size:13px;color:var(--muted)}
 .row .go{width:30px;height:30px;border-radius:50%;border:3px solid var(--ok);flex:none}
 .row .re{font-size:13px;font-weight:800;color:var(--accent);flex:none}
+.swrap{position:relative;border-radius:18px;overflow:hidden}
+.swdel{position:absolute;right:0;top:0;bottom:0;width:92px;background:#e5484d;color:#fff;border:0;font:800 14px inherit;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.swrap .row{position:relative;touch-action:pan-y;transition:transform .2s}
 .row.gone{opacity:0;transform:translateX(40px);transition:all .25s}
 .empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:18px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line)}
@@ -115,7 +120,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 </header>
 
 <section class="view show" id="v-buttons">
-  <p class="hint">Tap what we’re running low on. Tap again to take it off.</p>
+  <p class="hint">Tap what we’re running low on. Tap again to take it off. Hold a tile and drag to rearrange.</p>
   <div class="grid" id="grid"></div>
   <div class="addrow">
     <button class="emo" id="emo" type="button" aria-label="Choose emoji">🛒</button>
@@ -132,7 +137,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 </section>
 
 <section class="view" id="v-hist">
-  <p class="hint">Recently bought. Tap to put it back on the list.</p>
+  <p class="hint">Recently bought. Tap to put it back on the list, or swipe left to remove.</p>
   <div class="list" id="hist"></div>
 </section>
 
@@ -240,7 +245,64 @@ function saveName(){
 $("who").onclick=askName;$("nmsave").onclick=saveName;
 $("nm").addEventListener("keydown",e=>{if(e.key==="Enter")saveName()});
 
+let dragging=false,suppressUntil=0;
+function attachReorder(b,i){
+  let timer=null,sx=0,sy=0,active=false,clone=null,offX=0,offY=0,ids=[];
+  const g=$("grid");
+  const tiles=()=>Array.from(g.children);
+  const applyOrder=()=>{tiles().forEach(t=>{t.style.order=String(ids.indexOf(t.dataset.id))})};
+  const onMove=e=>{
+    if(!active)return;
+    clone.style.left=(e.clientX-offX)+"px";clone.style.top=(e.clientY-offY)+"px";
+    const over=tiles().find(t=>{if(t===b)return false;const r=t.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
+    if(over){
+      const from=ids.indexOf(i.id),to=ids.indexOf(over.dataset.id);
+      if(from>-1&&to>-1&&from!==to){ids.splice(to,0,ids.splice(from,1)[0]);applyOrder()}
+    }
+    if(e.clientY<90)window.scrollBy(0,-14);else if(e.clientY>window.innerHeight-150)window.scrollBy(0,14);
+  };
+  const cleanup=()=>{
+    document.removeEventListener("pointermove",onMove,true);
+    document.removeEventListener("pointerup",onUp,true);
+    document.removeEventListener("pointercancel",onCancel,true);
+    if(clone){clone.remove();clone=null}
+    tiles().forEach(t=>{t.style.order="";t.classList.remove("drag-ph")});
+  };
+  const onUp=()=>{
+    if(!active)return;
+    active=false;suppressUntil=Date.now()+400;
+    const newIds=ids.slice();cleanup();dragging=false;
+    const changed=[];
+    newIds.forEach((id,n)=>{const it=items.find(x=>x.id===id);if(it&&it.order!==n+1){it.order=n+1;changed.push(it)}});
+    renderGrid();
+    if(changed.length)sfx("add");
+    changed.forEach(it=>updateDoc(doc(col,it.id),{order:it.order}).catch(err=>say("Couldn’t save order: "+err.code)));
+  };
+  const onCancel=()=>{if(!active)return;active=false;suppressUntil=Date.now()+400;cleanup();dragging=false;renderGrid()};
+  b.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    sx=e.clientX;sy=e.clientY;clearTimeout(timer);
+    timer=setTimeout(()=>{
+      timer=null;active=true;dragging=true;
+      ids=tiles().sort((p,q)=>(Number(p.style.order)||0)-(Number(q.style.order)||0)).map(t=>t.dataset.id);
+      const r=b.getBoundingClientRect();offX=sx-r.left;offY=sy-r.top;
+      clone=b.cloneNode(true);
+      Object.assign(clone.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:"0",zIndex:"80",pointerEvents:"none",transform:"scale(1.08) rotate(2deg)",boxShadow:"0 12px 26px #0006",transition:"none"});
+      document.body.appendChild(clone);b.classList.add("drag-ph");
+      document.addEventListener("pointermove",onMove,true);
+      document.addEventListener("pointerup",onUp,true);
+      document.addEventListener("pointercancel",onCancel,true);
+      sfx("tick");
+    },420);
+  });
+  b.addEventListener("pointermove",e=>{if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(timer);timer=null}});
+  const stop=()=>{if(timer){clearTimeout(timer);timer=null}};
+  b.addEventListener("pointerup",stop);b.addEventListener("pointercancel",stop);b.addEventListener("pointerleave",()=>{if(timer&&!active){clearTimeout(timer);timer=null}});
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+}
+$("grid").addEventListener("touchmove",e=>{if(dragging)e.preventDefault()},{passive:false});
 function renderGrid(){
+  if(dragging)return;
   const g=$("grid");g.textContent="";
   items.slice().sort((a,b)=>(a.order||0)-(b.order||0)).forEach(i=>{
     const b=document.createElement("button");b.type="button";
@@ -248,14 +310,16 @@ function renderGrid(){
     b.style.setProperty("--h",Number.isFinite(i.hue)?i.hue:hue(i.name||i.id));b.style.setProperty("--k",Number.isFinite(i.sat)?i.sat:1);
     const e=document.createElement("span");e.className="e";e.textContent=i.emoji||"🛒";
     const n=document.createElement("span");n.className="n";n.textContent=i.name;
+    b.dataset.id=i.id;
     b.append(e,n);
     if(editing){
       const x=document.createElement("span");x.className="x";x.textContent="✎";b.appendChild(x);
-      b.onclick=()=>openEdit(i);
+      b.onclick=()=>{if(Date.now()<suppressUntil)return;openEdit(i)};
     }else{
       if(i.needed){const c=document.createElement("span");c.className="ck";c.textContent="✓";b.appendChild(c)}
-      b.onclick=()=>{popId=i.id;setNeeded(i,!i.needed);setTimeout(()=>{popId=null},400)};
+      b.onclick=()=>{if(Date.now()<suppressUntil)return;popId=i.id;setNeeded(i,!i.needed);setTimeout(()=>{popId=null},400)};
     }
+    attachReorder(b,i);
     g.appendChild(b);
   });
   $("edit").textContent=editing?"Done":"Edit tiles";
@@ -281,7 +345,11 @@ function renderList(){
 function renderHist(){
   const h=$("hist");h.textContent="";
   if(!hist.length){const d=document.createElement("div");d.className="empty";d.textContent=loaded?"Nothing bought yet.":"Loading…";h.appendChild(d);return}
+  let openRow=null;
+  const closeRow=r=>{if(r){r.style.transition="transform .2s";r.style.transform="translateX(0)";r._open=false}if(openRow===r)openRow=null};
   hist.forEach(x=>{
+    const wrap=document.createElement("div");wrap.className="swrap";
+    const del=document.createElement("button");del.type="button";del.className="swdel";del.textContent="🗑 Delete";
     const b=document.createElement("button");b.type="button";b.className="row";
     const em=document.createElement("span");em.className="em";em.textContent=x.emoji||"🛒";
     const t=document.createElement("span");t.className="t";
@@ -290,8 +358,36 @@ function renderHist(){
     t.append(nm,by);
     const re=document.createElement("span");re.className="re";re.textContent="+ Add";
     b.append(em,t,re);
-    b.onclick=()=>readd(x);
-    h.appendChild(b);
+    const W=92;let sx=0,sy=0,base=0,drag=false,moved=false,down=false;
+    b.addEventListener("pointerdown",e=>{down=true;drag=false;moved=false;sx=e.clientX;sy=e.clientY;base=b._open?-W:0});
+    b.addEventListener("pointermove",e=>{
+      if(!down)return;
+      const dx=e.clientX-sx,dy=e.clientY-sy;
+      if(!drag&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){drag=true;moved=true;try{b.setPointerCapture(e.pointerId)}catch(_){}if(openRow&&openRow!==b)closeRow(openRow)}
+      if(drag){b.style.transition="none";b.style.transform="translateX("+Math.max(-W,Math.min(0,base+dx))+"px)"}
+    });
+    const end=()=>{
+      if(!down)return;down=false;
+      if(drag){
+        const m=/translateX\((-?[\d.]+)px\)/.exec(b.style.transform);const x0=m?parseFloat(m[1]):0;
+        b.style.transition="transform .2s";
+        if(x0<-W/2){b.style.transform="translateX("+(-W)+"px)";b._open=true;openRow=b}else closeRow(b);
+      }
+    };
+    b.addEventListener("pointerup",end);b.addEventListener("pointercancel",end);
+    b.onclick=()=>{
+      if(moved){moved=false;return}
+      if(b._open){closeRow(b);return}
+      if(openRow)closeRow(openRow);
+      readd(x);
+    };
+    del.onclick=()=>{
+      sfx("off");
+      wrap.style.transition="opacity .2s";wrap.style.opacity="0";
+      deleteDoc(doc(hcol,x.id)).catch(err=>{wrap.style.opacity="1";say("Couldn’t remove: "+err.code)});
+    };
+    wrap.append(del,b);
+    h.appendChild(wrap);
   });
 }
 function render(){renderGrid();renderList();renderHist();updateBadge()}
@@ -442,20 +538,38 @@ function updateBadge(){
   }catch(e){}
 }
 let AC=null;
+function getAC(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return null;
+  if(!AC)AC=new C();
+  return AC;
+}
+function unlockAudio(){
+  try{
+    const c=getAC();if(!c)return;
+    if(c.state!=="running")c.resume();
+    const b=c.createBuffer(1,1,22050),n=c.createBufferSource();n.buffer=b;n.connect(c.destination);n.start(0);
+  }catch(e){}
+}
+["pointerdown","touchstart","touchend","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){try{if(AC&&AC.state!=="running")AC.resume()}catch(e){}}});
 function sfx(k){
   if(cfg.sound==="off"||cfg.vol<=0)return;
   const VS=Math.pow(cfg.vol/70,2);
   try{
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    if(AC.state==="suspended")AC.resume();
-    const t=AC.currentTime;
-    const N=(f,st,d,type,vol)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(.0001,t+st);g.gain.exponentialRampToValueAtTime(Math.max(.0002,(vol||.22)*VS),t+st+.012);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(AC.destination);o.start(t+st);o.stop(t+st+d+.03)};
-    if(k==="on"){N(523,0,.12,"triangle");N(784,.07,.2,"triangle")}
-    else if(k==="off"){N(659,0,.1,"triangle");N(440,.07,.18,"triangle")}
-    else if(k==="bought"){N(784,0,.1,"square",.09);N(1047,.08,.28,"square",.09)}
-    else if(k==="alert"){N(880,0,.14,"sine");N(1319,.13,.32,"sine")}
-    else if(k==="add"){N(587,0,.09,"triangle");N(880,.06,.09,"triangle");N(1175,.12,.2,"triangle")}
-    else{N(900,0,.06,"sine",.18)}
+    const c=getAC();if(!c)return;
+    const play=()=>{
+      const t=c.currentTime+.02;
+      const N=(f,st,d,type,vol)=>{const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t+st);g.gain.setValueAtTime(.0001,t+st);g.gain.exponentialRampToValueAtTime(Math.max(.0002,(vol||.22)*VS),t+st+.012);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(c.destination);o.start(t+st);o.stop(t+st+d+.03)};
+      if(k==="on"){N(523,0,.12,"triangle");N(784,.07,.2,"triangle")}
+      else if(k==="off"){N(659,0,.1,"triangle");N(440,.07,.18,"triangle")}
+      else if(k==="bought"){N(784,0,.1,"square",.09);N(1047,.08,.28,"square",.09)}
+      else if(k==="alert"){N(880,0,.14,"sine");N(1319,.13,.32,"sine")}
+      else if(k==="add"){N(587,0,.09,"triangle");N(880,.06,.09,"triangle");N(1175,.12,.2,"triangle")}
+      else{N(900,0,.06,"sine",.18)}
+    };
+    if(c.state==="running")play();
+    else c.resume().then(play).catch(()=>{});
   }catch(e){}
 }
 function saveCfg(){try{localStorage.setItem("supplies-cfg",JSON.stringify(cfg))}catch(e){}}
