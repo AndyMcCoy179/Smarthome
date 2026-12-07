@@ -395,7 +395,7 @@ if(firebaseConfig.apiKey.startsWith("PASTE")){
   onSnapshot(col,snap=>{
     loaded=true;say("");
     items=snap.docs.map(d=>({...d.data(),id:d.id}));
-    if(snap.empty&&!seeded){seeded=true;STARTERS.forEach(([id,emoji,name],n)=>setDoc(doc(col,id),{emoji,name,needed:false,order:n+1}))}
+    if(snap.empty&&!seeded&&!(snap.metadata&&snap.metadata.fromCache)){seeded=true;STARTERS.forEach(([id,emoji,name],n)=>setDoc(doc(col,id),{emoji,name,order:n+1},{merge:true}))}
     render();
   },err=>say("Couldn’t load: "+err.code));
   onSnapshot(query(hcol,orderBy("at","desc"),limit(30)),snap=>{
