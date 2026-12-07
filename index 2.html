@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Supplies">
+<meta name="theme-color" content="#ff6b35">
+<title>Home Supplies</title>
+<style>
+:root{--bg:#fff7ec;--card:#fff;--text:#2a1f14;--muted:#8a7a68;--line:#f0dfc8;--accent:#ff6b35;--ok:#2bb673;--accent-d:#c94d1c;--tile-s:85%;--tile-l:90%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1712;--card:#2a231b;--text:#fbf1e3;--muted:#b3a38f;--line:#3d3226;--tile-s:35%;--tile-l:24%}}
+:root[data-theme="dark"]{--bg:#1c1712;--card:#2a231b;--text:#fbf1e3;--muted:#b3a38f;--line:#3d3226;--tile-s:35%;--tile-l:24%}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+html{color-scheme:light dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;max-width:560px;min-height:100vh;
+padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(96px + env(safe-area-inset-bottom,0px))}
+header{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 14px}
+h1{font-size:28px;margin:0;font-weight:900;letter-spacing:-.02em}
+.who{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;font-weight:700;color:var(--text);cursor:pointer}
+.view{display:none}.view.show{display:block}
+.hint{color:var(--muted);font-size:14px;margin:0 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{position:relative;border:3px solid hsl(var(--h),70%,60%);background:hsl(var(--h),var(--tile-s),var(--tile-l));border-radius:22px;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;font:inherit;color:var(--text);cursor:pointer;box-shadow:0 4px 0 hsl(var(--h),60%,52%);transition:transform .08s,box-shadow .08s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 hsl(var(--h),60%,52%)}
+.tile .e{font-size:36px;line-height:1}
+.tile .n{font-size:13px;font-weight:800;text-align:center;line-height:1.15}
+.tile.on{background:hsl(var(--h),75%,50%);color:#fff;border-color:hsl(var(--h),75%,38%);box-shadow:0 4px 0 hsl(var(--h),75%,32%)}
+.tile.pop{animation:pop .35s}
+.tile .ck{position:absolute;top:-8px;right:-6px;background:var(--ok);color:#fff;width:26px;height:26px;border-radius:50%;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.tile .x{position:absolute;top:-8px;right:-6px;background:var(--accent);color:#fff;width:26px;height:26px;border-radius:50%;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14) rotate(-3deg)}100%{transform:scale(1)}}
+.addrow{display:flex;gap:8px;margin-top:18px}
+input{flex:1;min-width:0;padding:13px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px}
+.btn{padding:13px 18px;border-radius:16px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--accent-d)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-d)}
+.emo{width:54px;flex:none;font-size:28px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.picker{display:none;margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px}
+.picker.show{display:block}
+.ptabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;border-bottom:2px solid var(--line)}
+.ptabs button{flex:none;font-size:22px;padding:4px 12px;border-radius:12px;background:none;border:0;cursor:pointer;opacity:.55}
+.ptabs button.act{background:var(--line);opacity:1}
+.pgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:216px;overflow-y:auto}
+.pgrid button{font-size:26px;background:none;border:0;border-radius:12px;padding:6px 0;cursor:pointer}
+.pgrid button.sel{background:var(--line)}
+.pcustom{display:flex;gap:6px;align-items:center;margin-top:8px}
+.pcustom .pcur{font-size:28px;width:40px;text-align:center;flex:none}
+.pcustom input{padding:8px 10px;font-size:18px;border-radius:12px}
+.pcustom .btn{padding:8px 14px;border-radius:12px}
+.seg{display:flex;gap:6px;margin:6px 0 14px}
+.seg button{flex:1;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.seg button.act{background:var(--accent);border-color:var(--accent);color:#fff}
+.sw{display:flex;gap:10px;margin:6px 0 14px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);cursor:pointer;box-shadow:0 0 0 2px var(--line)}
+.sw button.act{box-shadow:0 0 0 3px var(--text)}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ghost{background:none;border:0;color:var(--accent);font:inherit;font-weight:800;cursor:pointer;padding:6px}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:var(--card);border:2px solid var(--line);border-radius:18px;font:inherit;color:var(--text);text-align:left;cursor:pointer}
+.row:active{transform:scale(.98)}
+.row .em{font-size:30px}
+.row .t{flex:1;min-width:0}
+.row .nm{font-weight:800}
+.row .by{font-size:13px;color:var(--muted)}
+.row .go{width:30px;height:30px;border-radius:50%;border:3px solid var(--ok);flex:none}
+.row .re{font-size:13px;font-weight:800;color:var(--accent);flex:none}
+.row.gone{opacity:0;transform:translateX(40px);transition:all .25s}
+.empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:18px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:2px solid var(--line)}
+nav button{flex:1;max-width:180px;position:relative;padding:10px 4px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+nav button .ic{display:block;font-size:22px;line-height:1.1}
+nav button.act{background:var(--accent);border-color:var(--accent);color:#fff}
+nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e5484d;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+#msg{color:var(--muted);font-size:13px;margin-top:10px;min-height:18px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+#ov.show,.ovl.show{display:flex}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:10}
+.modal{background:var(--card);border-radius:24px;padding:22px;width:100%;max-width:340px}
+.modal h2{margin:0 0 6px;font-size:22px}
+.modal p{margin:0 0 14px;color:var(--muted)}
+.modal .btn{width:100%;margin-top:10px}
+.modal{max-height:90vh;overflow:auto}
+.modal .picker{display:block;margin:10px 0 0}
+.modal .pgrid{grid-template-columns:repeat(6,1fr);max-height:190px}
+.edrow{display:flex;justify-content:space-between;margin-top:6px}
+.danger{color:#e5484d}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏠 Supplies</h1>
+  <div style="display:flex;gap:8px;align-items:center"><button class="who" id="who" type="button">👤 …</button><button class="who" id="gear" type="button" aria-label="Settings">⚙️</button></div>
+</header>
+
+<section class="view show" id="v-buttons">
+  <p class="hint">Tap what we’re running low on. Tap again to take it off.</p>
+  <div class="grid" id="grid"></div>
+  <div class="addrow">
+    <button class="emo" id="emo" type="button" aria-label="Choose emoji">🛒</button>
+    <input id="newname" placeholder="Add a new item…" autocomplete="off" enterkeyhint="done">
+    <button class="btn" id="addbtn" type="button">Add</button>
+  </div>
+  <div class="picker" id="picker"></div>
+  <div style="text-align:right;margin-top:8px"><button class="ghost" id="edit" type="button">Edit tiles</button></div>
+</section>
+
+<section class="view" id="v-list">
+  <p class="hint">Tap an item when you’ve bought it.</p>
+  <div class="list" id="list"></div>
+</section>
+
+<section class="view" id="v-hist">
+  <p class="hint">Recently bought. Tap to put it back on the list.</p>
+  <div class="list" id="hist"></div>
+</section>
+
+<div id="msg"></div>
+
+<nav>
+  <button type="button" data-v="buttons" class="act"><span class="ic">🔘</span>Buttons</button>
+  <button type="button" data-v="list"><span class="ic">🛒</span>List<span class="bd" id="bd" style="display:none"></span></button>
+  <button type="button" data-v="hist"><span class="ic">🕘</span>History</button>
+</nav>
+
+<div id="edov" class="ovl">
+  <div class="modal">
+    <h2>Edit tile</h2>
+    <input id="ednm" placeholder="Name" autocomplete="off" maxlength="30">
+    <div class="picker" id="edpicker"></div>
+    <button class="btn" id="edsave" type="button">Save</button>
+    <div class="edrow"><button class="ghost" id="edcancel" type="button">Cancel</button><button class="ghost danger" id="eddel" type="button">Delete tile</button></div>
+  </div>
+</div>
+
+<div id="setov" class="ovl">
+  <div class="modal">
+    <h2>Settings</h2>
+    <div class="lbl">Theme</div>
+    <div class="seg" id="s-theme"></div>
+    <div class="lbl">Accent color</div>
+    <div class="sw" id="s-accent"></div>
+    <div class="lbl">Tile colors</div>
+    <div class="seg" id="s-tiles"></div>
+    <p style="margin:0 0 4px;font-size:13px">Saved on this phone only, so you and your girlfriend can each pick your own.</p>
+    <button class="btn" id="setdone" type="button">Done</button>
+  </div>
+</div>
+
+<div id="ov">
+  <div class="modal">
+    <h2>Who’s this phone?</h2>
+    <p>So the list can show who added and bought things.</p>
+    <input id="nm" placeholder="Your name" autocomplete="off" maxlength="20">
+    <button class="btn" id="nmsave" type="button">Save</button>
+  </div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== PASTE YOUR FIREBASE CONFIG HERE (replace the whole object) ======
+const firebaseConfig = {
+  apiKey: "AIzaSyAQ7WALmSJS8-_ApaFtDVYz2WtRi64uXtc",
+  authDomain: "smart-home-app-8fb62.firebaseapp.com",
+  projectId: "smart-home-app-8fb62",
+  storageBucket: "smart-home-app-8fb62.firebasestorage.app",
+  messagingSenderId: "359502039039",
+  appId: "1:359502039039:web:1583c17ae821e0cc02c9ca"
+};
+// ========================================================================
+
+const STARTERS=[["toilet-paper","🧻","Toilet paper"],["paper-towels","🧾","Paper towels"],["dish-soap","🧼","Dish soap"],["laundry-detergent","🧺","Laundry detergent"],["trash-bags","🗑️","Trash bags"],["hand-soap","🫧","Hand soap"],["shampoo","🚿","Shampoo"],["toothpaste","🪥","Toothpaste"],["all-purpose-cleaner","🧴","All-purpose cleaner"],["sponges","🧽","Sponges"],["coffee","☕","Coffee"],["light-bulbs","💡","Light bulbs"]];
+
+const $=id=>document.getElementById(id);
+const say=t=>{$("msg").textContent=t||""};
+let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null;
+
+try{who=localStorage.getItem("supplies-who")||""}catch(e){}
+
+function hue(s){if(cfg.tiles==="accent")return ACCENTS[cfg.accent].h;let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function ago(t){
+  const m=Math.round((Date.now()-t)/60000);
+  if(m<1)return "just now";if(m<60)return m+"m ago";
+  const h=Math.round(m/60);if(h<24)return h+"h ago";
+  const d=Math.round(h/24);return d===1?"yesterday":d+"d ago";
+}
+function setView(v){
+  view=v;
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("show",s.id==="v-"+v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.v===v));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+function renderWho(){$("who").textContent="👤 "+(who||"Set name")}
+function askName(){$("nm").value=who;$("ov").classList.add("show");setTimeout(()=>$("nm").focus(),50)}
+function saveName(){
+  const v=$("nm").value.trim();if(!v)return;
+  who=v;try{localStorage.setItem("supplies-who",v)}catch(e){}
+  $("ov").classList.remove("show");renderWho();
+}
+$("who").onclick=askName;$("nmsave").onclick=saveName;
+$("nm").addEventListener("keydown",e=>{if(e.key==="Enter")saveName()});
+
+function renderGrid(){
+  const g=$("grid");g.textContent="";
+  items.slice().sort((a,b)=>(a.order||0)-(b.order||0)).forEach(i=>{
+    const b=document.createElement("button");b.type="button";
+    b.className="tile"+(i.needed&&!editing?" on":"")+(popId===i.id?" pop":"");
+    b.style.setProperty("--h",hue(i.name||i.id));
+    const e=document.createElement("span");e.className="e";e.textContent=i.emoji||"🛒";
+    const n=document.createElement("span");n.className="n";n.textContent=i.name;
+    b.append(e,n);
+    if(editing){
+      const x=document.createElement("span");x.className="x";x.textContent="✎";b.appendChild(x);
+      b.onclick=()=>openEdit(i);
+    }else{
+      if(i.needed){const c=document.createElement("span");c.className="ck";c.textContent="✓";b.appendChild(c)}
+      b.onclick=()=>{popId=i.id;setNeeded(i,!i.needed);setTimeout(()=>{popId=null},400)};
+    }
+    g.appendChild(b);
+  });
+  $("edit").textContent=editing?"Done":"Edit tiles";
+}
+function renderList(){
+  const need=items.filter(i=>i.needed).sort((a,b)=>(a.at||0)-(b.at||0));
+  const bd=$("bd");bd.textContent=need.length;bd.style.display=need.length?"flex":"none";
+  const l=$("list");l.textContent="";
+  if(!need.length){const d=document.createElement("div");d.className="empty";d.textContent=loaded?"All stocked up! 🎉":"Loading…";l.appendChild(d);return}
+  need.forEach(i=>{
+    const b=document.createElement("button");b.type="button";b.className="row";
+    const em=document.createElement("span");em.className="em";em.textContent=i.emoji||"🛒";
+    const t=document.createElement("span");t.className="t";
+    const nm=document.createElement("div");nm.className="nm";nm.textContent=i.name;
+    const by=document.createElement("div");by.className="by";by.textContent=(i.by?"Added by "+i.by+" · ":"")+(i.at?ago(i.at):"");
+    t.append(nm,by);
+    const go=document.createElement("span");go.className="go";
+    b.append(em,t,go);
+    b.onclick=()=>{b.classList.add("gone");setTimeout(()=>bought(i),220)};
+    l.appendChild(b);
+  });
+}
+function renderHist(){
+  const h=$("hist");h.textContent="";
+  if(!hist.length){const d=document.createElement("div");d.className="empty";d.textContent=loaded?"Nothing bought yet.":"Loading…";h.appendChild(d);return}
+  hist.forEach(x=>{
+    const b=document.createElement("button");b.type="button";b.className="row";
+    const em=document.createElement("span");em.className="em";em.textContent=x.emoji||"🛒";
+    const t=document.createElement("span");t.className="t";
+    const nm=document.createElement("div");nm.className="nm";nm.textContent=x.name;
+    const by=document.createElement("div");by.className="by";by.textContent=(x.by?"Bought by "+x.by+" · ":"")+ago(x.at||0);
+    t.append(nm,by);
+    const re=document.createElement("span");re.className="re";re.textContent="+ Add";
+    b.append(em,t,re);
+    b.onclick=()=>readd(x);
+    h.appendChild(b);
+  });
+}
+function render(){renderGrid();renderList();renderHist()}
+
+function setNeeded(i,v){
+  const p=v?{needed:true,at:Date.now(),by:who||""}:{needed:false};
+  updateDoc(doc(col,i.id),p).catch(err=>say("Couldn’t save: "+err.code));
+}
+function bought(i){
+  updateDoc(doc(col,i.id),{needed:false}).catch(err=>say("Couldn’t save: "+err.code));
+  addDoc(hcol,{itemId:i.id,name:i.name,emoji:i.emoji||"🛒",by:who||"",addedBy:i.by||"",at:Date.now()}).catch(err=>say("Couldn’t log: "+err.code));
+}
+function readd(x){
+  const base=items.find(i=>i.id===x.itemId);
+  const p={needed:true,at:Date.now(),by:who||""};
+  if(!base){p.name=x.name;p.emoji=x.emoji||"🛒";p.order=Date.now()}
+  setDoc(doc(col,x.itemId),p,{merge:true}).then(()=>{say("Added "+x.name+" to the list");setTimeout(()=>say(""),1800)}).catch(err=>say("Couldn’t add: "+err.code));
+}
+function addItem(){
+  const v=$("newname").value.trim();if(!v)return;
+  addDoc(col,{name:v,emoji:pick,needed:true,order:Date.now(),at:Date.now(),by:who||""}).then(()=>{$("newname").value="";setPick("🛒");say("")}).catch(err=>say("Couldn’t add: "+err.code));
+}
+$("edit").onclick=()=>{editing=!editing;say(editing?"Tap a tile to rename it, change its emoji, or delete it.":"");renderGrid()};
+$("addbtn").onclick=addItem;
+$("newname").addEventListener("keydown",e=>{if(e.key==="Enter")addItem()});
+
+const CATS=[
+["🏠","Household","🧻 🧾 🧼 🧺 🗑️ 🫧 🧽 🧹 🪣 🧯 🪠 🧴 💡 🔋 🕯️ 🔌 🛏️ 🛋️ 🚪 🪟 🔑 🚿 🛁 🚽 🧷 🧵 📎 ✏️ 🔦 🧊"],
+["🍎","Food","🍞 🥖 🥐 🧀 🥚 🧈 🍎 🍌 🍇 🍓 🍊 🍋 🍉 🍑 🥭 🍍 🥝 🍅 🥕 🥦 🥬 🥒 🌽 🥔 🧅 🧄 🍄 🥑 🍆 🌶️ 🍗 🥩 🥓 🌭 🍔 🍕 🥪 🌮 🍝 🍜 🍚 🍲 🥫 🍪 🍫 🍬 🍩 🧁 🥜 🍯 🧂 🫒 🥣 🍿 🧇 🥞 🐟 🦐"],
+["☕","Drinks","☕ 🍵 🥤 🧃 🧋 🥛 🍺 🍷 🥂 🍸 🍹 🍾 💧 🫖 🍶 🥃"],
+["🧴","Personal care","🧴 🪥 🧼 🪒 💊 🩹 🌡️ 😷 💅 🩺 💄 🧖 ☀️ 🧻"],
+["🐾","Pets and baby","🐶 🐱 🐟 🐦 🐹 🐰 🐢 🦴 🐾 🍼 👶 🧸 🪀 🎈"],
+["🛒","Other","🛒 🛍️ 🎁 📦 🎉 🎂 🌱 🪴 🌻 🌸 🧰 🔧 🪛 🔨 ✂️ 📝 📚 ✉️ 🎮 🧩 🚗 ⛽ 🧳 ☂️ ⭐ ❤️ 💰"]
+].map(c=>[c[0],c[1],c[2].split(" ")]);
+function firstEmoji(v){
+  v=(v||"").trim();if(!v)return "";
+  const parts=(typeof Intl!=="undefined"&&Intl.Segmenter)?Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(v),x=>x.segment):Array.from(v);
+  const f=parts[0]||"";
+  return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(f)?f:"";
+}
+function makePicker(rootId,getSel,onPick){
+  const root=$(rootId);let tab=0;
+  function render(){
+    root.textContent="";
+    const tabs=document.createElement("div");tabs.className="ptabs";
+    CATS.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=c[0];b.setAttribute("aria-label",c[1]);if(i===tab)b.className="act";b.onclick=()=>{tab=i;render()};tabs.appendChild(b)});
+    const g=document.createElement("div");g.className="pgrid";
+    CATS[tab][2].forEach(e=>{const b=document.createElement("button");b.type="button";b.textContent=e;if(e===getSel())b.className="sel";b.onclick=()=>onPick(e);g.appendChild(b)});
+    const cu=document.createElement("div");cu.className="pcustom";
+    const cur=document.createElement("span");cur.className="pcur";cur.textContent=getSel();
+    const inp=document.createElement("input");inp.placeholder="Or type any emoji…";inp.maxLength=16;inp.autocomplete="off";
+    const ub=document.createElement("button");ub.type="button";ub.className="btn";ub.textContent="Use";
+    const use=()=>{const e=firstEmoji(inp.value);if(e)onPick(e);else inp.value=""};
+    ub.onclick=use;inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();use()}});
+    cu.append(cur,inp,ub);
+    root.append(tabs,g,cu);
+  }
+  return render;
+}
+let pick="🛒";
+const renderAdd=makePicker("picker",()=>pick,e=>setPick(e));
+function setPick(e){pick=e;$("emo").textContent=e;$("picker").classList.remove("show");renderAdd()}
+$("emo").onclick=()=>{const p=$("picker");p.classList.toggle("show");if(p.classList.contains("show"))renderAdd()};
+renderAdd();
+
+let edItem=null,edEmoji="🛒",delArmed=false;
+const renderEd=makePicker("edpicker",()=>edEmoji,e=>{edEmoji=e;renderEd()});
+function openEdit(i){
+  edItem=i;edEmoji=i.emoji||"🛒";delArmed=false;
+  $("ednm").value=i.name||"";$("eddel").textContent="Delete tile";
+  renderEd();$("edov").classList.add("show");
+}
+function closeEdit(){$("edov").classList.remove("show");edItem=null}
+$("edcancel").onclick=closeEdit;
+$("edsave").onclick=()=>{
+  const v=$("ednm").value.trim();if(!v||!edItem)return;
+  const id=edItem.id;closeEdit();
+  updateDoc(doc(col,id),{name:v,emoji:edEmoji}).catch(err=>say("Couldn’t save: "+err.code));
+};
+$("eddel").onclick=()=>{
+  if(!edItem)return;
+  if(!delArmed){delArmed=true;$("eddel").textContent="Tap again to delete";return}
+  const id=edItem.id;closeEdit();
+  deleteDoc(doc(col,id)).catch(err=>say("Couldn’t delete: "+err.code));
+};
+
+const ACCENTS=[{n:"Orange",c:"#ff6b35",d:"#c94d1c",h:18},{n:"Blue",c:"#3b82f6",d:"#2358b8",h:217},{n:"Green",c:"#22a06b",d:"#167a50",h:158},{n:"Pink",c:"#ec4899",d:"#b22d74",h:330},{n:"Purple",c:"#8b5cf6",d:"#5f3dc4",h:258},{n:"Teal",c:"#14b8a6",d:"#0e8a7c",h:173}];
+let cfg={theme:"auto",accent:0,tiles:"rainbow"};
+try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent"}catch(e){}
+function applyCfg(){
+  const r=document.documentElement,a=ACCENTS[cfg.accent];
+  if(cfg.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",cfg.theme);
+  r.style.setProperty("--accent",a.c);r.style.setProperty("--accent-d",a.d);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",a.c);
+}
+function saveCfg(){try{localStorage.setItem("supplies-cfg",JSON.stringify(cfg))}catch(e){}}
+function seg(id,opts,key){
+  const el=$(id);el.textContent="";
+  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();renderGrid()};el.appendChild(b)});
+}
+function buildSettings(){
+  seg("s-theme",[["auto","Auto"],["light","☀️ Light"],["dark","🌙 Dark"]],"theme");
+  seg("s-tiles",[["rainbow","🌈 Rainbow"],["accent","One color"]],"tiles");
+  const sw=$("s-accent");sw.textContent="";
+  ACCENTS.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.style.background=a.c;b.setAttribute("aria-label",a.n);if(cfg.accent===i)b.className="act";b.onclick=()=>{cfg.accent=i;saveCfg();applyCfg();buildSettings();renderGrid()};sw.appendChild(b)});
+}
+$("gear").onclick=()=>{buildSettings();$("setov").classList.add("show")};
+$("setdone").onclick=()=>$("setov").classList.remove("show");
+applyCfg();
+
+renderWho();render();
+if(!who)askName();
+
+if(firebaseConfig.apiKey.startsWith("PASTE")){
+  say("Paste your Firebase config into index.html first.");
+}else{
+  const db=getFirestore(initializeApp(firebaseConfig));
+  col=collection(db,"supplies");
+  hcol=collection(db,"history");
+  onSnapshot(col,snap=>{
+    loaded=true;say("");
+    items=snap.docs.map(d=>({...d.data(),id:d.id}));
+    if(snap.empty&&!seeded){seeded=true;STARTERS.forEach(([id,emoji,name],n)=>setDoc(doc(col,id),{emoji,name,needed:false,order:n+1}))}
+    render();
+  },err=>say("Couldn’t load: "+err.code));
+  onSnapshot(query(hcol,orderBy("at","desc"),limit(30)),snap=>{
+    hist=snap.docs.map(d=>({...d.data(),id:d.id}));
+    renderHist();
+  },err=>say("Couldn’t load history: "+err.code));
+}
+</script>
+</body>
+</html>
