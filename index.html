@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#ff6b35">
 <title>Home Supplies</title>
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#fff7ec;--card:#fff;--text:#2a1f14;--muted:#8a7a68;--line:#f0dfc8;--accent:#ff6b35;--ok:#2bb673;--accent-d:#c94d1c;--tile-s:85%;--tile-l:90%}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1712;--card:#2a231b;--text:#fbf1e3;--muted:#b3a38f;--line:#3d3226;--tile-s:35%;--tile-l:24%}}
@@ -175,7 +176,8 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
     <label class="sl" id="vol-wrap">Volume<input type="range" id="sl-v" min="0" max="100" step="1"></label>
     <div class="lbl">Icon badge</div>
     <div class="seg" id="s-badge"></div>
-    <p style="margin:6px 0 10px;font-size:12px;color:var(--muted)">Shows how many items are needed on the app icon. Works for the Home Screen app on iOS 16.4 or newer, and updates whenever the app is open.</p>
+    <p style="margin:6px 0 4px;font-size:12px;color:var(--muted)">Shows how many items are needed on the app icon. Works for the Home Screen app on iOS 16.4 or newer, and updates whenever the app is open.</p>
+    <p id="badgestat" style="margin:0 0 10px;font-size:12px;font-weight:800"></p>
     <p style="margin:0 0 4px;font-size:13px">Saved on this phone only, so you and your girlfriend can each pick your own.</p>
     <button class="btn" id="setdone" type="button">Done</button>
   </div>
@@ -459,9 +461,20 @@ function sfx(k){
 function saveCfg(){try{localStorage.setItem("supplies-cfg",JSON.stringify(cfg))}catch(e){}}
 function seg(id,opts,key){
   const el=$(id);el.textContent="";
-  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();renderGrid();if(key==="sound")sfx("on");if(key==="badge"){if(v==="on"&&window.Notification&&Notification.permission==="default"){try{Notification.requestPermission().then(updateBadge)}catch(e){}}updateBadge()}};el.appendChild(b)});
+  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();renderGrid();if(key==="sound")sfx("on");if(key==="badge"){if(v==="on"&&window.Notification&&Notification.permission==="default"){try{Notification.requestPermission().then(()=>{updateBadge();badgeStatus()})}catch(e){}}updateBadge()}};el.appendChild(b)});
+}
+function badgeStatus(){
+  const el=$("badgestat");if(!el)return;
+  let t;
+  if(!navigator.setAppBadge)t="Status: badges aren’t available here. Open the app from its Home Screen icon.";
+  else if(!window.Notification)t="Status: notifications aren’t available yet. Delete the Home Screen icon and add it again from Safari.";
+  else if(Notification.permission==="granted")t="Status: allowed ✓";
+  else if(Notification.permission==="denied")t="Status: blocked. Turn on Notifications for this app in the iPhone Settings app.";
+  else t="Status: turn the badge On to be asked for permission.";
+  el.textContent=t;
 }
 function buildSettings(){
+  badgeStatus();
   seg("s-theme",[["auto","Auto"],["light","☀️ Light"],["dark","🌙 Dark"]],"theme");
   seg("s-tiles",[["rainbow","🌈 Rainbow"],["accent","One color"]],"tiles");
   $("sl-v").value=cfg.vol;$("vol-wrap").style.opacity=cfg.sound==="off"?".4":"1";
