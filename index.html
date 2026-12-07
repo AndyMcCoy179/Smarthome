@@ -276,8 +276,8 @@ function readd(x){
   setDoc(doc(col,x.itemId),p,{merge:true}).then(()=>{say("Added "+x.name+" to the list");setTimeout(()=>say(""),1800)}).catch(err=>say("Couldn’t add: "+err.code));
 }
 function addItem(){
-  const v=$("newname").value.trim();if(!v)return;
-  addDoc(col,{name:v,emoji:pick,needed:true,order:Date.now(),at:Date.now(),by:who||""}).then(()=>{$("newname").value="";setPick("🛒");say("")}).catch(err=>say("Couldn’t add: "+err.code));
+  const sp=splitEmoji($("newname").value);const v=sp.name;if(!v)return;
+  addDoc(col,{name:v,emoji:sp.emoji||pick,needed:true,order:Date.now(),at:Date.now(),by:who||""}).then(()=>{$("newname").value="";setPick("🛒");say("")}).catch(err=>say("Couldn’t add: "+err.code));
 }
 $("edit").onclick=()=>{editing=!editing;say(editing?"Tap a tile to rename it, change its emoji, or delete it.":"");renderGrid()};
 $("addbtn").onclick=addItem;
@@ -291,20 +291,36 @@ const CATS=[
 ["🐾","Pets and baby","🐶 🐱 🐟 🐦 🐹 🐰 🐢 🦴 🐾 🍼 👶 🧸 🪀 🎈"],
 ["🛒","Other","🛒 🛍️ 🎁 📦 🎉 🎂 🌱 🪴 🌻 🌸 🧰 🔧 🪛 🔨 ✂️ 📝 📚 ✉️ 🎮 🧩 🚗 ⛽ 🧳 ☂️ ⭐ ❤️ 💰"]
 ].map(c=>[c[0],c[1],c[2].split(" ")]);
-function firstEmoji(v){
-  v=(v||"").trim();if(!v)return "";
-  const parts=(typeof Intl!=="undefined"&&Intl.Segmenter)?Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(v),x=>x.segment):Array.from(v);
-  const f=parts[0]||"";
-  return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(f)?f:"";
+function graphemes(v){return (typeof Intl!=="undefined"&&Intl.Segmenter)?Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(v),x=>x.segment):Array.from(v)}
+function isEmo(x){
+  if(!x)return false;
+  if(x.indexOf("⃣")>-1)return true;
+  const cp=Array.from(x)[0];
+  if(/^[\x00-\x7F]$/.test(cp))return false;
+  return !/^[\p{L}\p{N}\p{P}\p{Z}\p{Cc}\p{Cf}\p{M}\p{Sc}\p{Sm}\p{Sk}]/u.test(cp);
+}
+function yoursList(){
+  const known=new Set(CATS.flatMap(c=>c[2])),out=[];
+  items.forEach(i=>{const e=i.emoji;if(e&&!known.has(e)&&out.indexOf(e)<0)out.push(e)});
+  return out;
+}
+function firstEmoji(v){return graphemes((v||"").trim()).find(isEmo)||""}
+function splitEmoji(raw){
+  raw=(raw||"").trim();let e="";
+  const rest=graphemes(raw).filter(x=>{if(isEmo(x)){if(!e)e=x;return false}return true});
+  const name=rest.join("").replace(/\s+/g," ").trim();
+  return name?{emoji:e,name}:{emoji:"",name:raw};
 }
 function makePicker(rootId,getSel,onPick){
   const root=$(rootId);let tab=0;
   function render(){
     root.textContent="";
     const tabs=document.createElement("div");tabs.className="ptabs";
-    CATS.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=c[0];b.setAttribute("aria-label",c[1]);if(i===tab)b.className="act";b.onclick=()=>{tab=i;render()};tabs.appendChild(b)});
+    const lists=CATS.concat([["⭐","Yours",yoursList()]]);
+    lists.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=c[0];b.setAttribute("aria-label",c[1]);if(i===tab)b.className="act";b.onclick=()=>{tab=i;render()};tabs.appendChild(b)});
     const g=document.createElement("div");g.className="pgrid";
-    CATS[tab][2].forEach(e=>{const b=document.createElement("button");b.type="button";b.textContent=e;if(e===getSel())b.className="sel";b.onclick=()=>onPick(e);g.appendChild(b)});
+    lists[tab][2].forEach(e=>{const b=document.createElement("button");b.type="button";b.textContent=e;if(e===getSel())b.className="sel";b.onclick=()=>onPick(e);g.appendChild(b)});
+    if(!lists[tab][2].length){const h=document.createElement("div");h.className="empty";h.style.cssText="grid-column:1/-1;padding:16px 8px;font-size:14px";h.textContent="Emoji you use on tiles that aren’t in the other tabs show up here.";g.appendChild(h)}
     const cu=document.createElement("div");cu.className="pcustom";
     const cur=document.createElement("span");cur.className="pcur";cur.textContent=getSel();
     const inp=document.createElement("input");inp.placeholder="Or type any emoji…";inp.maxLength=16;inp.autocomplete="off";
@@ -332,9 +348,9 @@ function openEdit(i){
 function closeEdit(){$("edov").classList.remove("show");edItem=null}
 $("edcancel").onclick=closeEdit;
 $("edsave").onclick=()=>{
-  const v=$("ednm").value.trim();if(!v||!edItem)return;
-  const id=edItem.id;closeEdit();
-  updateDoc(doc(col,id),{name:v,emoji:edEmoji}).catch(err=>say("Couldn’t save: "+err.code));
+  const sp=splitEmoji($("ednm").value);const v=sp.name;if(!v||!edItem)return;
+  const id=edItem.id,em=sp.emoji||edEmoji;closeEdit();
+  updateDoc(doc(col,id),{name:v,emoji:em}).catch(err=>say("Couldn’t save: "+err.code));
 };
 $("eddel").onclick=()=>{
   if(!edItem)return;
