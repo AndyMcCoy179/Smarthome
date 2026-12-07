@@ -37,10 +37,18 @@ input{flex:1;min-width:0;padding:13px 14px;border-radius:16px;border:2px solid v
 .btn{padding:13px 18px;border-radius:16px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--accent-d)}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--accent-d)}
 .emo{width:54px;flex:none;font-size:28px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer}
-.picker{display:none;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px}
-.picker.show{display:grid}
-.picker button{font-size:26px;background:none;border:0;border-radius:12px;padding:6px 0;cursor:pointer}
-.picker button.sel{background:var(--line)}
+.picker{display:none;margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:8px}
+.picker.show{display:block}
+.ptabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;border-bottom:2px solid var(--line)}
+.ptabs button{flex:none;font-size:22px;padding:4px 12px;border-radius:12px;background:none;border:0;cursor:pointer;opacity:.55}
+.ptabs button.act{background:var(--line);opacity:1}
+.pgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:216px;overflow-y:auto}
+.pgrid button{font-size:26px;background:none;border:0;border-radius:12px;padding:6px 0;cursor:pointer}
+.pgrid button.sel{background:var(--line)}
+.pcustom{display:flex;gap:6px;align-items:center;margin-top:8px}
+.pcustom .pcur{font-size:28px;width:40px;text-align:center;flex:none}
+.pcustom input{padding:8px 10px;font-size:18px;border-radius:12px}
+.pcustom .btn{padding:8px 14px;border-radius:12px}
 .seg{display:flex;gap:6px;margin:6px 0 14px}
 .seg button{flex:1;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .seg button.act{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -74,7 +82,8 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 .modal p{margin:0 0 14px;color:var(--muted)}
 .modal .btn{width:100%;margin-top:10px}
 .modal{max-height:90vh;overflow:auto}
-.modal .picker{display:grid;margin:10px 0 0;grid-template-columns:repeat(6,1fr)}
+.modal .picker{display:block;margin:10px 0 0}
+.modal .pgrid{grid-template-columns:repeat(6,1fr);max-height:190px}
 .edrow{display:flex;justify-content:space-between;margin-top:6px}
 .danger{color:#e5484d}
 </style>
@@ -274,26 +283,51 @@ $("edit").onclick=()=>{editing=!editing;say(editing?"Tap a tile to rename it, ch
 $("addbtn").onclick=addItem;
 $("newname").addEventListener("keydown",e=>{if(e.key==="Enter")addItem()});
 
-const EMOJIS="🧻 🧾 🧼 🧺 🗑️ 🫧 🚿 🪥 🧴 🧽 ☕ 💡 🔋 🪒 🧹 🪣 🛁 🧯 🍞 🥛 🥚 🧈 🧀 🍎 🥕 🍌 🍗 🥩 🐟 🍝 🍚 🥫 🧂 🫒 🍪 🍫 🥤 🧃 🍺 🍷 🐶 🐱 💊 🩹 🎁 📦 🕯️ 🛒".split(" ");
-let pick="🛒";
-function setPick(e){pick=e;$("emo").textContent=e;$("picker").classList.remove("show");buildPicker()}
-function buildPicker(){
-  const p=$("picker");p.textContent="";
-  EMOJIS.forEach(e=>{const b=document.createElement("button");b.type="button";b.textContent=e;if(e===pick)b.className="sel";b.onclick=()=>setPick(e);p.appendChild(b)});
+const CATS=[
+["🏠","Household","🧻 🧾 🧼 🧺 🗑️ 🫧 🧽 🧹 🪣 🧯 🪠 🧴 💡 🔋 🕯️ 🔌 🛏️ 🛋️ 🚪 🪟 🔑 🚿 🛁 🚽 🧷 🧵 📎 ✏️ 🔦 🧊"],
+["🍎","Food","🍞 🥖 🥐 🧀 🥚 🧈 🍎 🍌 🍇 🍓 🍊 🍋 🍉 🍑 🥭 🍍 🥝 🍅 🥕 🥦 🥬 🥒 🌽 🥔 🧅 🧄 🍄 🥑 🍆 🌶️ 🍗 🥩 🥓 🌭 🍔 🍕 🥪 🌮 🍝 🍜 🍚 🍲 🥫 🍪 🍫 🍬 🍩 🧁 🥜 🍯 🧂 🫒 🥣 🍿 🧇 🥞 🐟 🦐"],
+["☕","Drinks","☕ 🍵 🥤 🧃 🧋 🥛 🍺 🍷 🥂 🍸 🍹 🍾 💧 🫖 🍶 🥃"],
+["🧴","Personal care","🧴 🪥 🧼 🪒 💊 🩹 🌡️ 😷 💅 🩺 💄 🧖 ☀️ 🧻"],
+["🐾","Pets and baby","🐶 🐱 🐟 🐦 🐹 🐰 🐢 🦴 🐾 🍼 👶 🧸 🪀 🎈"],
+["🛒","Other","🛒 🛍️ 🎁 📦 🎉 🎂 🌱 🪴 🌻 🌸 🧰 🔧 🪛 🔨 ✂️ 📝 📚 ✉️ 🎮 🧩 🚗 ⛽ 🧳 ☂️ ⭐ ❤️ 💰"]
+].map(c=>[c[0],c[1],c[2].split(" ")]);
+function firstEmoji(v){
+  v=(v||"").trim();if(!v)return "";
+  const parts=(typeof Intl!=="undefined"&&Intl.Segmenter)?Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(v),x=>x.segment):Array.from(v);
+  const f=parts[0]||"";
+  return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(f)?f:"";
 }
-$("emo").onclick=()=>$("picker").classList.toggle("show");
-buildPicker();
+function makePicker(rootId,getSel,onPick){
+  const root=$(rootId);let tab=0;
+  function render(){
+    root.textContent="";
+    const tabs=document.createElement("div");tabs.className="ptabs";
+    CATS.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.textContent=c[0];b.setAttribute("aria-label",c[1]);if(i===tab)b.className="act";b.onclick=()=>{tab=i;render()};tabs.appendChild(b)});
+    const g=document.createElement("div");g.className="pgrid";
+    CATS[tab][2].forEach(e=>{const b=document.createElement("button");b.type="button";b.textContent=e;if(e===getSel())b.className="sel";b.onclick=()=>onPick(e);g.appendChild(b)});
+    const cu=document.createElement("div");cu.className="pcustom";
+    const cur=document.createElement("span");cur.className="pcur";cur.textContent=getSel();
+    const inp=document.createElement("input");inp.placeholder="Or type any emoji…";inp.maxLength=16;inp.autocomplete="off";
+    const ub=document.createElement("button");ub.type="button";ub.className="btn";ub.textContent="Use";
+    const use=()=>{const e=firstEmoji(inp.value);if(e)onPick(e);else inp.value=""};
+    ub.onclick=use;inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();use()}});
+    cu.append(cur,inp,ub);
+    root.append(tabs,g,cu);
+  }
+  return render;
+}
+let pick="🛒";
+const renderAdd=makePicker("picker",()=>pick,e=>setPick(e));
+function setPick(e){pick=e;$("emo").textContent=e;$("picker").classList.remove("show");renderAdd()}
+$("emo").onclick=()=>{const p=$("picker");p.classList.toggle("show");if(p.classList.contains("show"))renderAdd()};
+renderAdd();
 
 let edItem=null,edEmoji="🛒",delArmed=false;
-function buildEd(){
-  const p=$("edpicker");p.textContent="";
-  const list=EMOJIS.includes(edEmoji)?EMOJIS:[edEmoji].concat(EMOJIS);
-  list.forEach(e=>{const b=document.createElement("button");b.type="button";b.textContent=e;if(e===edEmoji)b.className="sel";b.onclick=()=>{edEmoji=e;buildEd()};p.appendChild(b)});
-}
+const renderEd=makePicker("edpicker",()=>edEmoji,e=>{edEmoji=e;renderEd()});
 function openEdit(i){
   edItem=i;edEmoji=i.emoji||"🛒";delArmed=false;
   $("ednm").value=i.name||"";$("eddel").textContent="Delete tile";
-  buildEd();$("edov").classList.add("show");
+  renderEd();$("edov").classList.add("show");
 }
 function closeEdit(){$("edov").classList.remove("show");edItem=null}
 $("edcancel").onclick=closeEdit;
