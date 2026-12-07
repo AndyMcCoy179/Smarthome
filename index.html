@@ -117,6 +117,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 </section>
 
 <div id="msg"></div>
+<div id="diag" style="color:var(--muted);font-size:12px;margin-top:6px;word-break:break-word"></div>
 
 <nav>
   <button type="button" data-v="buttons" class="act"><span class="ic">🔘</span>Buttons</button>
@@ -383,7 +384,9 @@ $("gear").onclick=()=>{buildSettings();$("setov").classList.add("show")};
 $("setdone").onclick=()=>$("setov").classList.remove("show");
 applyCfg();
 
-renderWho();render();
+let sErr="",hErr="",srcInfo="";
+function diag(){$("diag").textContent=(sErr?"Tiles error: "+sErr+" · ":"")+(hErr?"History error: "+hErr+" · ":"")+(firebaseConfig.projectId||"demo")+" · "+items.length+" tiles, "+hist.length+" history"+srcInfo}
+renderWho();render();diag();
 if(!who)askName();
 
 if(firebaseConfig.apiKey.startsWith("PASTE")){
@@ -396,12 +399,12 @@ if(firebaseConfig.apiKey.startsWith("PASTE")){
     loaded=true;say("");
     items=snap.docs.map(d=>({...d.data(),id:d.id}));
     if(snap.empty&&!seeded&&!(snap.metadata&&snap.metadata.fromCache)){seeded=true;STARTERS.forEach(([id,emoji,name],n)=>setDoc(doc(col,id),{emoji,name,order:n+1},{merge:true}))}
-    render();
-  },err=>say("Couldn’t load: "+err.code));
+    sErr="";srcInfo=(snap.metadata&&snap.metadata.fromCache)?" · cached":" · live";render();diag();
+  },err=>{sErr=err.code+" "+String(err.message||"").slice(0,100);say("Couldn’t load: "+err.code);diag()});
   onSnapshot(query(hcol,orderBy("at","desc"),limit(30)),snap=>{
     hist=snap.docs.map(d=>({...d.data(),id:d.id}));
-    renderHist();
-  },err=>say("Couldn’t load history: "+err.code));
+    hErr="";renderHist();diag();
+  },err=>{hErr=err.code+" "+String(err.message||"").slice(0,100);diag()});
 }
 </script>
 </body>
