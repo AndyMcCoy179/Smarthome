@@ -155,6 +155,9 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 select{padding:11px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;min-width:0}
 .addrow2 select{flex:1}.evrow{display:flex;gap:8px;margin:0 0 12px}.evrow input{flex:1}.evrow select{flex:1}
 nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}nav button.navdrag{opacity:.3}
+.xcount{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;border-radius:18px;border:2px solid var(--line);background:var(--card)}
+.xcount .xn{font-size:34px;font-weight:900;line-height:1;color:var(--accent);min-width:46px;text-align:center}
+.xcount .xt{font-weight:800;line-height:1.25}.xcount .xt small{display:block;color:var(--muted);font-weight:700;font-size:12px}
 .cchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 #edcatwrap .cchips{margin:4px 0 12px}
 .cchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:800;font-size:13px;cursor:pointer}
@@ -234,6 +237,7 @@ nav .lights{position:absolute;top:-22px;height:36px}
 
 <section class="view" id="v-xmas">
   <p class="hint">Christmas people. Tap someone once their gift is taken care of. Tap again to undo.</p>
+  <div class="xcount" id="xcount"></div>
   <div class="prog" id="gprog"></div>
   <div class="psub" id="gtot" style="margin:-8px 0 12px"></div>
   <div class="grid" id="ggrid"></div>
@@ -670,8 +674,25 @@ function attachPress(b){
 const vis=x=>!x.secret||x.by===who;
 const money=n=>"$"+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:(Math.round(n*100)%100)?2:0,maximumFractionDigits:2});
 function itemsOf(pid){return giftItems.filter(x=>x.pid===pid&&vis(x)).sort((a,b)=>(a.order||0)-(b.order||0))}
+function renderXcount(){
+  const el=$("xcount");if(!el)return;
+  const sorted=gifts.filter(vis),left=sorted.filter(x=>!x.done).length;
+  const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  let xm=new Date(n.getFullYear(),11,25);if(t0>xm)xm=new Date(n.getFullYear()+1,11,25);
+  const days=Math.round((xm-t0)/864e5);
+  el.textContent="";
+  const a=document.createElement("div");a.className="xn";
+  const b=document.createElement("div");b.className="xt";
+  if(days===0){a.textContent="🎉";b.textContent="Merry Christmas!"}
+  else{a.textContent=String(days);b.textContent=(days===1?"day":"days")+" until Christmas 🎄"}
+  if(days>0&&sorted.length){const sm=document.createElement("small");sm.textContent=left?left+(left===1?" person":" people")+" still to take care of":"Everyone’s taken care of!";b.appendChild(sm)}
+  el.append(a,b);
+}
+setInterval(()=>{try{renderXcount()}catch(e){}},3600000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){try{renderXcount()}catch(e){}}});
 function renderGifts(){
   const g=$("ggrid");if(!g)return;
+  renderXcount();
   const sorted=gifts.filter(vis).sort((a,b)=>(a.order||0)-(b.order||0));
   const done=sorted.filter(x=>x.done).length;
   const pr=$("gprog");pr.textContent="";
