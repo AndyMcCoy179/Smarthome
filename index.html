@@ -228,6 +228,12 @@ nav .lights{position:absolute;top:-22px;height:36px}
   <button class="btn" id="isave" type="button">Save</button>
   <div class="edrow"><button class="ghost" id="icancel" type="button">Cancel</button><button class="ghost danger" id="idel" type="button">Delete item</button></div>
 </div></div>
+<div id="cfov" class="ovl"><div class="modal" role="alertdialog" aria-labelledby="cft">
+  <h2 id="cft"></h2>
+  <p id="cfp"></p>
+  <button class="btn" id="cfok" type="button" style="background:#e5484d;box-shadow:0 3px 0 #a3262b">Delete</button>
+  <div class="edrow" style="justify-content:center"><button class="ghost" id="cfno" type="button">Cancel</button></div>
+</div></div>
 <div id="msg"></div>
 <div id="toast" role="status"></div>
 <div id="diag" style="color:var(--muted);font-size:12px;margin-top:6px;word-break:break-word"></div>
@@ -690,15 +696,20 @@ function renderHist(){
       if(openRow)closeRow(openRow);
       readd(x);
     };
-    del.onclick=()=>{
+    del.onclick=()=>confirmBox((x.emoji||"🛒")+" Delete from history?","“"+x.name+"” will be removed from History for both of you. This can’t be undone.",()=>{
       sfx("off");
       wrap.style.transition="opacity .2s";wrap.style.opacity="0";
       deleteDoc(doc(hcol,x.id)).catch(err=>{wrap.style.opacity="1";say("Couldn’t remove: "+err.code)});
-    };
+    },()=>closeRow(b));
     wrap.append(del,b);
     h.appendChild(wrap);
   });
 }
+let cfYes=null,cfNo=null;
+function confirmBox(title,text,yes,no){cfYes=yes;cfNo=no;$("cft").textContent=title;$("cfp").textContent=text;$("cfov").classList.add("show")}
+function cfClose(ok){$("cfov").classList.remove("show");const f=ok?cfYes:cfNo;cfYes=cfNo=null;if(f)f()}
+$("cfok").onclick=()=>cfClose(true);$("cfno").onclick=()=>cfClose(false);
+$("cfov").addEventListener("click",e=>{if(e.target===$("cfov"))cfClose(false)});
 function render(){renderGrid();renderList();renderHist();renderGifts();renderSheet();updateBadge()}
 
 function setNeeded(i,v){
