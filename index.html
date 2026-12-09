@@ -245,6 +245,7 @@ nav .lights{position:absolute;top:-22px;height:36px}
 #xbg .asun{left:50%;bottom:185px;width:230px;height:115px;margin-left:-115px;border-radius:115px 115px 0 0;background:linear-gradient(#ffd34d,#ff2bd6);opacity:.38;-webkit-mask-image:repeating-linear-gradient(0deg,#000 0 9px,transparent 9px 13px);mask-image:repeating-linear-gradient(0deg,#000 0 9px,transparent 9px 13px)}
 #xbg .agrid{left:-60%;right:-60%;bottom:0;height:170px;transform:perspective(260px) rotateX(58deg);transform-origin:50% 100%;background:linear-gradient(transparent 94%,#ff2bd6 94%) 0 0/64px 64px,linear-gradient(90deg,transparent 94%,#ff2bd6 94%) 0 0/64px 64px;opacity:.38;animation:agrid 1.8s linear infinite;-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%)}
 @keyframes agrid{to{background-position:0 64px,0 0}}
+:root[data-theme="arcade"][data-abg="plain"] #xbg .asun,:root[data-theme="arcade"][data-abg="plain"] #xbg .agrid{display:none}
 @media (prefers-reduced-motion:reduce){#xbg .astars,#xbg .agrid{animation:none}}
 
 #xbg .ascene,#xbg .asign,#xbg .afloor{display:none;position:absolute}
@@ -421,7 +422,7 @@ nav .lights{position:absolute;top:-22px;height:36px}
       <div class="seg" id="s-tiles"></div>
       <div class="lbl">Button style</div>
       <div class="seg" id="s-style"></div>
-      <div id="aopts" style="display:none"><div class="lbl">Arcade background</div>
+      <div id="aopts" style="display:none"><div class="lbl">Retro background</div>
       <div class="seg" id="s-abg"></div><div class="lbl">CRT scanlines</div>
       <div class="seg" id="s-scan"></div></div>
       <div id="xopts"><div class="lbl">Christmas background</div>
@@ -1285,14 +1286,14 @@ $("eddel").onclick=()=>{
 
 const ACCENTS=[{n:"Orange",c:"#ff6b35",d:"#c94d1c",h:18},{n:"Blue",c:"#3b82f6",d:"#2358b8",h:217},{n:"Green",c:"#22a06b",d:"#167a50",h:158},{n:"Pink",c:"#ec4899",d:"#b22d74",h:330},{n:"Purple",c:"#8b5cf6",d:"#5f3dc4",h:258},{n:"Teal",c:"#14b8a6",d:"#0e8a7c",h:173}];
 let cfg={abg:"synth",scan:"on",xbg:"forest",snow:"on",theme:"auto",accent:0,tiles:"rainbow",sound:"on",vol:70,badge:"off",style:"keycap"};
-try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark","christmas","arcade"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent";if(c.sound==="off")cfg.sound="off";if(c.badge==="on")cfg.badge="on";if(c.style==="flat")cfg.style="flat";if(["plain","forest","pattern"].includes(c.xbg))cfg.xbg=c.xbg;if(c.snow==="off")cfg.snow="off";if(c.scan==="off")cfg.scan="off";if(c.abg==="room")cfg.abg="room";if(Number.isFinite(c.vol))cfg.vol=Math.max(0,Math.min(100,c.vol))}catch(e){}
+try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark","christmas","arcade"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent";if(c.sound==="off")cfg.sound="off";if(c.badge==="on")cfg.badge="on";if(c.style==="flat")cfg.style="flat";if(["plain","forest","pattern"].includes(c.xbg))cfg.xbg=c.xbg;if(c.snow==="off")cfg.snow="off";if(c.scan==="off")cfg.scan="off";if(c.abg==="room"||c.abg==="plain")cfg.abg=c.abg;if(Number.isFinite(c.vol))cfg.vol=Math.max(0,Math.min(100,c.vol))}catch(e){}
 function applyCfg(){
   const r=document.documentElement,a=ACCENTS[cfg.accent];
   if(cfg.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",cfg.theme);
   r.setAttribute("data-style",cfg.style==="flat"?"flat":"keycap");
   const X=cfg.theme==="christmas",A=cfg.theme==="arcade";
   r.style.setProperty("--accent",X?"#d7263d":A?"#ff2bd6":a.c);r.style.setProperty("--accent-d",X?"#9e1a2b":A?"#a3188a":a.d);
-  r.setAttribute("data-scan",cfg.scan==="off"?"off":"on");r.setAttribute("data-abg",cfg.abg==="room"?"room":"synth");
+  r.setAttribute("data-scan",cfg.scan==="off"?"off":"on");r.setAttribute("data-abg",cfg.abg==="room"||cfg.abg==="plain"?cfg.abg:"synth");
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",X?"#0f2219":A?"#0b0220":a.c);
   r.setAttribute("data-xbg",X?cfg.xbg:"plain");
   if(X)fillLights();
@@ -1411,7 +1412,7 @@ function badgeStatus(){
   else t="Status: turn the badge On to be asked for permission.";
   el.textContent=t;
 }
-const THEMES=[["auto","Auto","Matches your phone","🌓"],["light","Light","Warm and bright","☀️"],["dark","Dark","Easy on the eyes","🌙"],["christmas","Xmas","Red, green and lights","🎄"],["arcade","Arcade","Neon retro games","👾"]];
+const THEMES=[["auto","Auto","Matches your phone","🌓"],["light","Light","Warm and bright","☀️"],["dark","Dark","Easy on the eyes","🌙"],["christmas","Xmas","Red, green and lights","🎄"],["arcade","Retro","Neon arcade style","👾"]];
 function renderThemeList(){
   const L=$("s-theme");L.textContent="";
   THEMES.forEach(([id,name,sub,ic])=>{
@@ -1431,7 +1432,7 @@ function buildSettings(){
   $("sl-v").value=cfg.vol;$("vol-wrap").style.opacity=cfg.sound==="off"?".4":"1";
   $("xopts").style.display=cfg.theme==="christmas"?"block":"none";
   $("aopts").style.display=cfg.theme==="arcade"?"block":"none";
-  seg("s-abg",[["synth","🌆 Synthwave city"],["room","🕹️ Arcade room"]],"abg");
+  seg("s-abg",[["synth","🌆 Sunset city"],["room","🕹️ Arcade room"],["plain","✨ Just stars"]],"abg");
   seg("s-scan",[["on","📺 On"],["off","Off"]],"scan");
   seg("s-xbg",[["plain","Plain"],["forest","🌲 Forest"],["pattern","❄️ Pattern"]],"xbg");
   seg("s-snow",[["on","❄️ On"],["off","Off"]],"snow");
