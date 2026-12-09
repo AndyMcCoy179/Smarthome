@@ -149,6 +149,29 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 .subnav button.act{background:var(--accent);color:#fff}
 .subnav .bd{position:absolute;top:-9px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e5484d;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
 @media (max-height:500px){nav{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{padding:7px 4px;display:flex;align-items:center;justify-content:center;gap:6px}nav button .ic{display:inline;font-size:18px}body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#edcatwrap .cchips{margin:4px 0 12px}
+.cchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.cchip i{width:14px;height:14px;border-radius:50%;flex:none}
+.cchip.sel{border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.cchip.new{border-style:dashed;color:var(--muted)}
+.catlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto}
+.catlist>*{flex:none}
+.catrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.catrow i{width:30px;height:30px;border-radius:10px;flex:none}
+.catrow b{flex:1;min-width:0}.catrow small{color:var(--muted);font-weight:700}
+#cedov{z-index:12}#catov{z-index:11}
+.fwrap{position:relative;display:flex;align-items:center;gap:8px;margin:0 0 14px}
+.fbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.fbtn i{width:14px;height:14px;border-radius:50%;flex:none;background:conic-gradient(#ff5a5a,#ffd24a,#5adf7a,#4ab4ff,#b06bff,#ff5a5a)}
+.fclr{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-weight:900;cursor:pointer}
+.fmenu{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:240px;max-width:calc(100vw - 28px);max-height:60vh;overflow-y:auto;padding:6px;border-radius:18px;background:var(--card);border:2px solid var(--line);box-shadow:0 12px 30px #0005}
+.fmenu.show{display:block}
+.fmenu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;font-weight:800;text-align:left;cursor:pointer}
+.fmenu button.sel{background:var(--line)}
+.fmenu button i{width:16px;height:16px;border-radius:50%;flex:none}
+.fmenu button small{margin-left:auto;color:var(--muted);font-weight:700}
+.fmenu hr{border:0;border-top:2px solid var(--line);margin:4px 6px}
 /* Christmas theme */
 :root[data-theme="christmas"]{color-scheme:dark;--bg:#0f2219;--card:#173226;--text:#fff6e8;--muted:#b7c8b4;--line:#28493a;--ok:#3fbf6f;--tile-s:48%;--tile-l:27%;--hl:.1;--sock-a:#2a4a37;--sock-b:#0f2219;--sock-in1:#ffffff14;--sock-in2:#000a;--sock-out:#0007}
 :root[data-theme="christmas"]{background:radial-gradient(130% 55% at 50% 0%,#1d4130 0%,#0f2219 65%) #0f2219;background-attachment:fixed}
@@ -178,6 +201,11 @@ nav .lights{position:absolute;top:-22px;height:36px}
 
 <section class="view show" id="v-buttons">
   <p class="hint">Tap what we’re running low on. Tap again to take it off. Hold a tile and drag to rearrange.</p>
+  <div class="fwrap" id="fwrap">
+    <button class="fbtn" id="fbtn" type="button" aria-haspopup="menu" aria-expanded="false"><i id="fdot"></i><span id="flabel">All items</span><span aria-hidden="true">▾</span></button>
+    <button class="fclr" id="fclr" type="button" aria-label="Show all items" style="display:none">✕</button>
+    <div class="fmenu" id="fmenu" role="menu"></div>
+  </div>
   <div class="grid" id="grid"></div>
   <div class="addrow">
     <button class="emo" id="emo" type="button" aria-label="Choose emoji">🛒</button>
@@ -228,6 +256,23 @@ nav .lights{position:absolute;top:-22px;height:36px}
   <button class="btn" id="isave" type="button">Save</button>
   <div class="edrow"><button class="ghost" id="icancel" type="button">Cancel</button><button class="ghost danger" id="idel" type="button">Delete item</button></div>
 </div></div>
+<div id="catov" class="ovl"><div class="modal">
+  <h2>Categories</h2>
+  <p>Give each room or type of item its own color. Tiles in a category use its color.</p>
+  <div class="catlist" id="catlist"></div>
+  <div class="gadd" style="margin-top:10px"><input id="catname" placeholder="New category, e.g. Kitchen" autocomplete="off" maxlength="24"><button class="btn" id="catadd" type="button">Add</button></div>
+  <div class="edrow" style="justify-content:flex-end"><button class="ghost" id="catdone" type="button">Done</button></div>
+</div></div>
+<div id="cedov" class="ovl"><div class="modal">
+  <h2>Edit category</h2>
+  <input id="cednm" placeholder="Name" autocomplete="off" maxlength="24" style="width:100%;margin-bottom:12px">
+  <div class="prevrow"><div class="tile" id="cpv1"><span class="e">🧼</span><span class="n">Not needed</span></div><div class="tile on" id="cpv2"><span class="e">🧼</span><span class="n">Needed</span></div></div>
+  <div class="csw" id="cedcolors"></div>
+  <label class="sl">Color<input type="range" id="csl-h" min="0" max="360" step="1"></label>
+  <label class="sl">Vibrancy<input type="range" id="csl-s" min="0" max="140" step="1"></label>
+  <button class="btn" id="cedsave" type="button">Save</button>
+  <div class="edrow"><button class="ghost" id="cedcancel" type="button">Cancel</button><button class="ghost danger" id="ceddel" type="button">Delete category</button></div>
+</div></div>
 <div id="cfov" class="ovl"><div class="modal" role="alertdialog" aria-labelledby="cft">
   <h2 id="cft"></h2>
   <p id="cfp"></p>
@@ -249,6 +294,7 @@ nav .lights{position:absolute;top:-22px;height:36px}
     <h2 id="edtitle">Edit tile</h2>
     <input id="ednm" placeholder="Name" autocomplete="off" maxlength="30">
     <details class="dd" id="ddE"><summary>Emoji <span class="chip" id="sumE"></span></summary><div class="picker" id="edpicker"></div></details>
+    <div id="edcatwrap"><div class="lbl" style="margin:0 2px 2px">Category</div><div class="cchips" id="edcats"></div><p class="psub" id="edcatnote" style="margin:-4px 2px 12px;display:none"></p></div>
     <details class="dd" id="ddC"><summary>Color <span class="chip" id="sumC"></span></summary>
       <div class="prevrow"><div class="tile" id="pv1"><span class="e"></span><span class="n">Not needed</span></div><div class="tile on" id="pv2"><span class="e"></span><span class="n">Needed</span></div></div>
       <div class="csw" id="edcolors"></div>
@@ -384,7 +430,8 @@ function attachReorder(b,i){
     active=false;suppressUntil=Date.now()+400;
     const newIds=ids.slice();cleanup();dragging=false;
     const changed=[];
-    newIds.forEach((id,n)=>{const it=items.find(x=>x.id===id);if(it&&it.order!==n+1){it.order=n+1;changed.push(it)}});
+    const full=items.slice().sort((a,b)=>(a.order||0)-(b.order||0)).map(x=>x.id),shown=new Set(newIds);let k=0;
+    full.map(id=>shown.has(id)?newIds[k++]:id).forEach((id,n)=>{const it=items.find(x=>x.id===id);if(it&&it.order!==n+1){it.order=n+1;changed.push(it)}});
     renderGrid();
     if(changed.length)sfx("add");
     changed.forEach(it=>updateDoc(doc(col,it.id),{order:it.order}).catch(err=>say("Couldn’t save order: "+err.code)));
@@ -414,11 +461,92 @@ function attachReorder(b,i){
 }
 document.addEventListener("touchstart",()=>{},{passive:true});
 $("grid").addEventListener("touchmove",e=>{if(dragging)e.preventDefault()},{passive:false});
+let cats=[],addCat=null,edCat=null,cedItem=null,cedHue=0,cedSat=1,cedArmed=false;
+const catDot=c=>"hsl("+c.hue+","+Math.min(100,(Number.isFinite(c.sat)?c.sat:1)*75)+"%,50%)";
+const catOf=i=>i&&i.cat?cats.find(c=>c.id===i.cat):null;
+function tileColor(i){const c=catOf(i);if(c)return [c.hue,Number.isFinite(c.sat)?c.sat:1];return [Number.isFinite(i.hue)?i.hue:hue(i.name||i.id),Number.isFinite(i.sat)?i.sat:1]}
+function sortedCats(){return cats.slice().sort((a,b)=>(a.order||0)-(b.order||0))}
+function catChips(el,sel,onPick,withNew){
+  el.textContent="";
+  const mk=(id,label,dot)=>{const b=document.createElement("button");b.type="button";b.className="cchip"+(sel===id?" sel":"");
+    if(dot){const i=document.createElement("i");i.style.background=dot;b.appendChild(i)}
+    b.appendChild(document.createTextNode(label));b.onclick=()=>onPick(id);el.appendChild(b)};
+  mk(null,"No category",null);
+  sortedCats().forEach(c=>mk(c.id,c.name,catDot(c)));
+  if(withNew){const b=document.createElement("button");b.type="button";b.className="cchip new";b.textContent="＋ New";b.onclick=openCats;el.appendChild(b)}
+}
+let catFilter=null;try{catFilter=localStorage.getItem("supplies-filter")||null}catch(e){}
+const inFilter=i=>!catFilter||(catFilter==="_none"?!catOf(i):i.cat===catFilter);
+function setFilter(f){catFilter=f;try{f?localStorage.setItem("supplies-filter",f):localStorage.removeItem("supplies-filter")}catch(e){}closeFilter();renderFilter();renderGrid()}
+function closeFilter(){$("fmenu").classList.remove("show");$("fbtn").setAttribute("aria-expanded","false")}
+function renderFilter(){
+  if(catFilter&&catFilter!=="_none"&&loaded&&!cats.find(c=>c.id===catFilter))catFilter=null;
+  const c=catFilter&&catFilter!=="_none"?cats.find(x=>x.id===catFilter):null;
+  $("flabel").textContent=c?c.name:catFilter==="_none"?"No category":"All items";
+  $("fdot").style.background=c?catDot(c):catFilter==="_none"?"var(--line)":"";
+  $("fclr").style.display=catFilter?"":"none";
+  $("newname").placeholder=c?"Add to "+c.name+"…":"Add a new item…";
+  const m=$("fmenu");m.textContent="";
+  const row=(f,label,dot,n)=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");if((catFilter||null)===f)b.className="sel";
+    const i=document.createElement("i");i.style.background=dot;const t=document.createElement("span");t.textContent=label;b.append(i,t);
+    if(n!==undefined){const sm=document.createElement("small");sm.textContent=n;b.appendChild(sm)}
+    b.onclick=()=>setFilter(f);m.appendChild(b)};
+  row(null,"All items","conic-gradient(#ff5a5a,#ffd24a,#5adf7a,#4ab4ff,#b06bff,#ff5a5a)",items.length);
+  sortedCats().forEach(x=>row(x.id,x.name,catDot(x),items.filter(i=>i.cat===x.id).length));
+  const none=items.filter(i=>!catOf(i)).length;
+  if(cats.length&&none)row("_none","No category","var(--line)",none);
+  m.appendChild(document.createElement("hr"));
+  const mg=document.createElement("button");mg.type="button";mg.textContent="🎨 Manage categories…";mg.onclick=()=>{closeFilter();openCats()};m.appendChild(mg);
+}
+$("fbtn").onclick=e=>{e.stopPropagation();const open=!$("fmenu").classList.contains("show");renderFilter();$("fmenu").classList.toggle("show",open);$("fbtn").setAttribute("aria-expanded",String(open))};
+$("fclr").onclick=()=>setFilter(null);
+document.addEventListener("click",e=>{if($("fmenu").classList.contains("show")&&!$("fwrap").contains(e.target))closeFilter()});
+function renderEdCats(){
+  if(edGift){$("edcatwrap").style.display="none";$("ddC").style.display="";return}
+  $("edcatwrap").style.display="";
+  if(edCat&&!cats.find(c=>c.id===edCat))edCat=null;
+  catChips($("edcats"),edCat,id=>{edCat=id;renderEdCats()},true);
+  const c=edCat&&cats.find(x=>x.id===edCat);
+  $("ddC").style.display=c?"none":"";
+  $("edcatnote").style.display=c?"block":"none";
+  if(c)$("edcatnote").textContent="Uses the "+c.name+" color. Change it under 🎨 Categories.";
+}
+function openCats(){renderCatList();$("catname").value="";$("catov").classList.add("show")}
+function closeCats(){$("catov").classList.remove("show")}
+function renderCatList(){
+  const L=$("catlist");L.textContent="";
+  const list=sortedCats();
+  if(!list.length){const d=document.createElement("div");d.className="empty";d.style.cssText="padding:14px 8px;font-size:15px";d.textContent="No categories yet. Add one below.";L.appendChild(d)}
+  list.forEach(c=>{
+    const n=items.filter(i=>i.cat===c.id).length;
+    const b=document.createElement("button");b.type="button";b.className="catrow";
+    const sw=document.createElement("i");sw.style.background=catDot(c);
+    const nm=document.createElement("b");nm.textContent=c.name;
+    const ct=document.createElement("small");ct.textContent=n+(n===1?" item":" items");
+    b.append(sw,nm,ct);b.onclick=()=>openCed(c);L.appendChild(b);
+  });
+}
+function addCatDoc(){
+  const v=$("catname").value.trim();if(!v)return;
+  const used=new Set(cats.map(c=>c.hue));const h=HUES.find(x=>!used.has(x));
+  sfx("add");$("catname").value="";
+  addDoc(col,{kind:"cat",name:v,hue:h===undefined?HUES[cats.length%HUES.length]:h,sat:1,order:Date.now(),by:who||""}).catch(err=>say("Couldn’t add: "+err.code));
+}
+function openCed(c){cedItem=c;cedHue=Number.isFinite(c.hue)?c.hue:200;cedSat=Number.isFinite(c.sat)?c.sat:1;cedArmed=false;$("cednm").value=c.name||"";$("ceddel").textContent="Delete category";renderCed();$("cedov").classList.add("show")}
+function closeCed(){$("cedov").classList.remove("show");cedItem=null}
+function renderCed(){
+  const r=$("cedcolors");r.textContent="";
+  HUES.forEach(h=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Color "+h);b.style.background="hsl("+h+",75%,50%)";if(Math.round(cedHue)===h)b.classList.add("sel");b.onclick=()=>{cedHue=h;renderCed()};r.appendChild(b)});
+  $("csl-h").value=Math.round(cedHue);$("csl-s").value=Math.round(cedSat*100);
+  $("csl-s").style.background="linear-gradient(90deg,hsl("+cedHue+",0%,60%),hsl("+cedHue+",100%,50%))";
+  const sample=(items.find(i=>i.cat===(cedItem&&cedItem.id))||{}).emoji||"🧼";
+  [$("cpv1"),$("cpv2")].forEach(p=>{p.style.setProperty("--h",cedHue);p.style.setProperty("--k",cedSat);tileText(p,cedHue,cedSat);p.querySelector(".e").textContent=sample});
+}
 function renderGrid(){
   if(dragging)return;
   const g=$("grid");
-  const sorted=items.slice().sort((a,b)=>(a.order||0)-(b.order||0));
-  const sig=(editing?"E":"N")+"|"+sorted.map(i=>[i.id,i.emoji,i.name,i.hue,i.sat].join("~")).join("|");
+  const sorted=items.slice().sort((a,b)=>(a.order||0)-(b.order||0)).filter(inFilter);
+  const sig=(editing?"E":"N")+(catFilter||"")+"|"+sorted.map(i=>[i.id,i.emoji,i.name,tileColor(i).join(",")].join("~")).join("|");
   if(g._sig===sig){
     sorted.forEach(i=>{
       const t=Array.from(g.children).find(c=>c.dataset.id===i.id);if(!t)return;
@@ -432,11 +560,12 @@ function renderGrid(){
     return;
   }
   g._sig=sig;g.textContent="";
+  if(!sorted.length&&loaded){const d=document.createElement("div");d.className="empty";d.style.gridColumn="1/-1";const c=catFilter&&catFilter!=="_none"&&cats.find(x=>x.id===catFilter);d.textContent=c?"Nothing in "+c.name+" yet. Add an item below.":catFilter?"Every item has a category.":"No items yet. Add one below.";g.appendChild(d)}
   sorted.forEach(i=>{
     const cur=()=>items.find(x=>x.id===i.id)||i;
     const b=document.createElement("button");b.type="button";
     b.className="tile"+(i.needed&&!editing?" on":"");
-    b.style.setProperty("--h",Number.isFinite(i.hue)?i.hue:hue(i.name||i.id));b.style.setProperty("--k",Number.isFinite(i.sat)?i.sat:1);tileText(b,Number.isFinite(i.hue)?i.hue:hue(i.name||i.id),Number.isFinite(i.sat)?i.sat:1);
+    {const [th,tk]=tileColor(i);b.style.setProperty("--h",th);b.style.setProperty("--k",tk);tileText(b,th,tk)}
     const e=document.createElement("span");e.className="e";e.textContent=i.emoji||"🛒";
     const n=document.createElement("span");n.className="n";n.textContent=i.name;
     b.dataset.id=i.id;
@@ -710,7 +839,25 @@ function confirmBox(title,text,yes,no){cfYes=yes;cfNo=no;$("cft").textContent=ti
 function cfClose(ok){$("cfov").classList.remove("show");const f=ok?cfYes:cfNo;cfYes=cfNo=null;if(f)f()}
 $("cfok").onclick=()=>cfClose(true);$("cfno").onclick=()=>cfClose(false);
 $("cfov").addEventListener("click",e=>{if(e.target===$("cfov"))cfClose(false)});
-function render(){renderGrid();renderList();renderHist();renderGifts();renderSheet();updateBadge()}
+$("catdone").onclick=closeCats;
+$("catadd").onclick=addCatDoc;$("catname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCatDoc()}});
+$("csl-h").oninput=e=>{cedHue=Number(e.target.value);renderCed()};
+$("csl-s").oninput=e=>{cedSat=Number(e.target.value)/100;renderCed()};
+$("cedcancel").onclick=closeCed;
+$("cedsave").onclick=()=>{
+  const v=$("cednm").value.trim();if(!v||!cedItem)return;
+  const id=cedItem.id;sfx("tick");closeCed();
+  updateDoc(doc(col,id),{name:v,hue:Math.round(cedHue),sat:cedSat}).catch(err=>say("Couldn’t save: "+err.code));
+};
+$("ceddel").onclick=()=>{
+  if(!cedItem)return;
+  const n=items.filter(i=>i.cat===cedItem.id).length;
+  if(!cedArmed){cedArmed=true;$("ceddel").textContent=n?"Tap again: "+n+(n===1?" tile goes":" tiles go")+" back to no category":"Tap again to delete";return}
+  const id=cedItem.id;closeCed();
+  items.filter(i=>i.cat===id).forEach(i=>updateDoc(doc(col,i.id),{cat:deleteField()}).catch(()=>{}));
+  deleteDoc(doc(col,id)).catch(err=>say("Couldn’t delete: "+err.code));
+};
+function render(){renderFilter();if($("catov").classList.contains("show"))renderCatList();if($("edov").classList.contains("show"))renderEdCats();renderGrid();renderList();renderHist();renderGifts();renderSheet();updateBadge()}
 
 function setNeeded(i,v){
   sfx(v?"on":"off");
@@ -732,7 +879,8 @@ function readd(x){
 function addItem(){
   const sp=splitEmoji($("newname").value);const v=sp.name;if(!v)return;
   sfx("add");
-  addDoc(col,{name:v,emoji:sp.emoji||pick,needed:true,order:Date.now(),at:Date.now(),by:who||""}).then(()=>{$("newname").value="";setPick("🛒");say("")}).catch(err=>say("Couldn’t add: "+err.code));
+  const nd={name:v,emoji:sp.emoji||pick,needed:true,order:Date.now(),at:Date.now(),by:who||""};if(catFilter&&catFilter!=="_none"&&cats.find(c=>c.id===catFilter))nd.cat=catFilter;
+  addDoc(col,nd).then(()=>{$("newname").value="";setPick("🛒");say("")}).catch(err=>say("Couldn’t add: "+err.code));
 }
 $("edit").onclick=()=>{editing=!editing;say(editing?"Tap a tile to rename it, change its emoji, or delete it.":"");renderGrid()};
 $("addbtn").onclick=addItem;
@@ -825,14 +973,15 @@ function openEdit(i){
   $("pv1").querySelector(".n").textContent=edGift?"To do":"Not needed";$("pv2").querySelector(".n").textContent=edGift?"Done":"Needed";
   edItem=i;edEmoji=i.emoji||"🛒";delArmed=false;edHue=Number.isFinite(i.hue)?i.hue:null;edSat=Number.isFinite(i.sat)?i.sat:null;
   $("ednm").value=i.name||"";$("eddel").textContent=edGift?"Delete person":"Delete tile";
-  $("ddE").open=false;$("ddC").open=false;renderEd();renderColors();$("edov").classList.add("show");
+  edCat=edGift?null:(i.cat||null);
+  $("ddE").open=false;$("ddC").open=false;renderEd();renderColors();renderEdCats();$("edov").classList.add("show");
 }
 function closeEdit(){$("edov").classList.remove("show");edItem=null}
 $("edcancel").onclick=closeEdit;
 $("edsave").onclick=()=>{
   const sp=splitEmoji($("ednm").value);const v=sp.name;if(!v||!edItem)return;
   sfx("tick");const id=edItem.id,em=sp.emoji||edEmoji;closeEdit();
-  const pl={name:v,emoji:em,hue:edHue===null?deleteField():edHue,sat:(edSat===null||edHue===null)?deleteField():edSat};if(edGift)pl.secret=$("edsecret").checked;
+  const pl={name:v,emoji:em,hue:edHue===null?deleteField():edHue,sat:(edSat===null||edHue===null)?deleteField():edSat};if(edGift)pl.secret=$("edsecret").checked;else pl.cat=edCat||deleteField();
   updateDoc(doc(col,id),pl).catch(err=>say("Couldn’t save: "+err.code));
 };
 $("eddel").onclick=()=>{
@@ -981,7 +1130,8 @@ if(firebaseConfig.apiKey.startsWith("PASTE")){
     const allDocs=snap.docs.map(d=>({...d.data(),id:d.id}));
     gifts=allDocs.filter(x=>x.kind==="gift");
     giftItems=allDocs.filter(x=>x.kind==="giftitem");
-    const incoming=allDocs.filter(x=>x.kind!=="gift"&&x.kind!=="giftitem");
+    cats=allDocs.filter(x=>x.kind==="cat");
+    const incoming=allDocs.filter(x=>x.kind!=="gift"&&x.kind!=="giftitem"&&x.kind!=="cat");
     if(!fromCache){
       if(synced){
         const fresh=incoming.filter(x=>x.needed&&!prevNeeded[x.id]&&x.by&&x.by!==who&&!(snap.docs.find(d=>d.id===x.id).metadata||{}).hasPendingWrites);
