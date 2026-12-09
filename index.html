@@ -34,6 +34,20 @@ h1{font-size:28px;margin:0;font-weight:900;letter-spacing:-.02em}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hl:.1;--sock-a:#3b3329;--sock-b:#1c1712;--sock-in1:#ffffff14;--sock-in2:#000a;--sock-out:#0007}}
 :root[data-theme="dark"]{--hl:.1;--sock-a:#3b3329;--sock-b:#1c1712;--sock-in1:#ffffff14;--sock-in2:#000a;--sock-out:#0007}
 .prog{font-weight:900;font-size:16px;margin:2px 0 14px}.prog .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.prog .bar i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .3s}
+.tile .gb{position:absolute;top:-8px;left:-6px;z-index:2;min-width:34px;height:30px;padding:0 8px;border-radius:15px;background:var(--card);color:var(--text);border:2px solid var(--line);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:none;box-shadow:0 2px 0 var(--line);cursor:pointer}
+.tile .sk{position:absolute;right:8px;bottom:6px;font-size:14px;text-shadow:none}
+.pm{max-width:380px}.phead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.phead .pe{font-size:40px}.phead h2{margin:0}.psub{color:var(--muted);font-size:13px;font-weight:700}
+.gilist{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;max-height:46vh;overflow:auto}
+.gi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.gi .gck{flex:none;width:30px;height:30px;border-radius:9px;border:3px solid var(--line);background:var(--bg);color:#fff;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.gi.got .gck{background:var(--ok);border-color:var(--ok)}
+.gi .git{flex:1;min-width:0;font-weight:800}.gi .git small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.gi.got .git b{text-decoration:line-through;opacity:.6}
+.gi .gpr{font-weight:900;font-size:14px}.gi a{text-decoration:none;font-size:18px}
+.gadd{display:flex;gap:8px}.gadd #giprice{flex:none;width:76px}.gadd .btn{width:auto!important;margin:0!important;padding:12px 16px}
+.swrap .gi{position:relative;touch-action:pan-y;transition:transform .2s;border-radius:16px}.swrap.gw{border-radius:16px}.swrap.gw .swdel{border-radius:0 16px 16px 0}
+.chk{display:flex;align-items:center;gap:10px;margin:4px 0 12px;font-weight:700;font-size:14px}.chk input{flex:none;width:22px;height:22px;padding:0}
+#iov .modal input[type=text],#iov .modal input[type=number],#iov .modal input[type=url]{width:100%;margin-bottom:10px;box-sizing:border-box}
 .sl{display:block;margin:2px 0 10px;font-size:12px;font-weight:800;color:var(--muted)}
 .sl input{display:block;width:100%;height:26px;margin:4px 0 0;-webkit-appearance:none;appearance:none;border-radius:13px;border:2px solid var(--line);outline:none}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--text);box-shadow:0 2px 4px #0004}
@@ -156,6 +170,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 <section class="view" id="v-xmas">
   <p class="hint">Christmas people. Tap someone once their gift is taken care of. Tap again to undo.</p>
   <div class="prog" id="gprog"></div>
+  <div class="psub" id="gtot" style="margin:-8px 0 12px"></div>
   <div class="grid" id="ggrid"></div>
   <div class="addrow">
     <button class="emo" id="gemo" type="button" aria-label="Choose emoji">🎁</button>
@@ -166,6 +181,22 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
   <div style="display:flex;justify-content:space-between;margin-top:8px"><button class="ghost" id="greset" type="button">Start a new year</button><button class="ghost" id="gedit" type="button">Edit people</button></div>
 </section>
 
+<div id="pov" class="ovl"><div class="modal pm">
+  <div class="phead"><span class="pe" id="pem"></span><div><h2 id="pnm"></h2><div class="psub" id="psub"></div></div></div>
+  <div class="gilist" id="gilist"></div>
+  <div class="gadd"><input id="gitext" placeholder="Gift idea…" autocomplete="off" maxlength="60"><input id="giprice" type="number" inputmode="decimal" placeholder="$" min="0" step="0.01"><button class="btn" id="giadd" type="button">Add</button></div>
+  <div class="edrow"><button class="ghost" id="pedit" type="button">Edit person</button><button class="ghost" id="pclose" type="button">Close</button></div>
+</div></div>
+<div id="iov" class="ovl"><div class="modal">
+  <h2>Edit item</h2>
+  <input id="itext" type="text" placeholder="What is it?" autocomplete="off" maxlength="60">
+  <input id="iprice" type="number" inputmode="decimal" placeholder="Price (optional)" min="0" step="0.01">
+  <input id="inote" type="text" placeholder="Note (size, color…)" autocomplete="off" maxlength="80">
+  <input id="ilink" type="url" placeholder="Link (optional)" autocomplete="off">
+  <label class="chk"><input type="checkbox" id="isecret"> 🤫 Secret (only I can see it)</label>
+  <button class="btn" id="isave" type="button">Save</button>
+  <div class="edrow"><button class="ghost" id="icancel" type="button">Cancel</button><button class="ghost danger" id="idel" type="button">Delete item</button></div>
+</div></div>
 <div id="msg"></div>
 <div id="toast" role="status"></div>
 <div id="diag" style="color:var(--muted);font-size:12px;margin-top:6px;word-break:break-word"></div>
@@ -188,6 +219,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
       <label class="sl">Color<input type="range" id="sl-h" min="0" max="360" step="1"></label>
       <label class="sl">Vibrancy<input type="range" id="sl-s" min="0" max="140" step="1"></label>
     </details>
+    <label class="chk" id="edsecretrow" style="display:none"><input type="checkbox" id="edsecret"> 🤫 Secret (only I can see this person)</label>
     <button class="btn" id="edsave" type="button">Save</button>
     <div class="edrow"><button class="ghost" id="edcancel" type="button">Cancel</button><button class="ghost danger" id="eddel" type="button">Delete tile</button></div>
   </div>
@@ -249,7 +281,7 @@ const STARTERS=[["toilet-paper","🧻","Toilet paper"],["paper-towels","🧾","P
 
 const $=id=>document.getElementById(id);
 const say=t=>{$("msg").textContent=t||""};
-let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null,synced=false,prevNeeded={},gifts=[],gediting=false;
+let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null,synced=false,prevNeeded={},gifts=[],giftItems=[],gediting=false,povId=null,iItem=null,iArmed=false;
 
 try{who=localStorage.getItem("supplies-who")||""}catch(e){}
 
@@ -387,9 +419,12 @@ function attachPress(b){
   b.addEventListener("pointerleave",()=>b.classList.remove("pressing"));
   b.addEventListener("contextmenu",e=>e.preventDefault());
 }
+const vis=x=>!x.secret||x.by===who;
+const money=n=>"$"+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:(Math.round(n*100)%100)?2:0,maximumFractionDigits:2});
+function itemsOf(pid){return giftItems.filter(x=>x.pid===pid&&vis(x)).sort((a,b)=>(a.order||0)-(b.order||0))}
 function renderGifts(){
   const g=$("ggrid");if(!g)return;
-  const sorted=gifts.slice().sort((a,b)=>(a.order||0)-(b.order||0));
+  const sorted=gifts.filter(vis).sort((a,b)=>(a.order||0)-(b.order||0));
   const done=sorted.filter(x=>x.done).length;
   const pr=$("gprog");pr.textContent="";
   if(sorted.length){
@@ -397,8 +432,13 @@ function renderGifts(){
     const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=Math.round(done/sorted.length*100)+"%";bar.appendChild(fill);
     pr.append(t,bar);
   }
+  const vp=new Set(sorted.map(x=>x.id));
+  const all=giftItems.filter(x=>vp.has(x.pid)&&vis(x));
+  const planned=all.reduce((s,x)=>s+(Number(x.price)||0),0),spent=all.filter(x=>x.got).reduce((s,x)=>s+(Number(x.price)||0),0);
+  $("gtot").textContent=planned?"💵 "+money(spent)+" spent of "+money(planned)+" planned":"";
   $("gedit").textContent=gediting?"Done":"Edit people";
-  const sig=(gediting?"E":"N")+"|"+sorted.map(i=>[i.id,i.emoji,i.name,i.hue,i.sat].join("~")).join("|");
+  const cnt=p=>{const its=itemsOf(p.id);return its.length?its.filter(x=>x.got).length+"/"+its.length:"＋"};
+  const sig=(gediting?"E":"N")+"|"+sorted.map(i=>[i.id,i.emoji,i.name,i.hue,i.sat,i.secret?1:0,cnt(i)].join("~")).join("|");
   if(g._sig===sig){
     sorted.forEach(i=>{
       const t=Array.from(g.children).find(c=>c.dataset&&c.dataset.id===i.id);if(!t)return;
@@ -421,11 +461,16 @@ function renderGifts(){
     const e=document.createElement("span");e.className="e";e.textContent=i.emoji||"🎁";
     const n=document.createElement("span");n.className="n";n.textContent=i.name;
     b.dataset.id=i.id;b.append(e,n);
+    if(i.secret){const k=document.createElement("span");k.className="sk";k.textContent="🤫";b.appendChild(k)}
     if(gediting){
       const x=document.createElement("span");x.className="x";x.textContent="✎";b.appendChild(x);
       b.onclick=()=>openEdit(cur());
     }else{
       if(i.done){const c=document.createElement("span");c.className="ck";c.textContent="✓";b.appendChild(c)}
+      const gb=document.createElement("span");gb.className="gb";gb.setAttribute("role","button");gb.setAttribute("aria-label","Open "+i.name+"’s list");gb.textContent="🎁 "+cnt(i);
+      gb.addEventListener("pointerdown",ev=>ev.stopPropagation());
+      gb.onclick=ev=>{ev.stopPropagation();openPerson(i.id)};
+      b.appendChild(gb);
       b.onclick=()=>{
         const it=cur();it.done=!it.done;sfx(it.done?"on":"off");renderGifts();
         updateDoc(doc(col,it.id),{done:it.done,at:Date.now(),by:who||""}).catch(err=>say("Couldn’t save: "+err.code));
@@ -435,6 +480,107 @@ function renderGifts(){
     g.appendChild(b);
   });
 }
+function openPerson(id){povId=id;renderSheet();$("pov").classList.add("show")}
+function closePerson(){povId=null;$("pov").classList.remove("show")}
+function renderSheet(){
+  if(!povId)return;
+  const p=gifts.find(x=>x.id===povId);
+  if(!p||!vis(p)){closePerson();return}
+  $("pem").textContent=p.emoji||"🎁";$("pnm").textContent=p.name;
+  const its=itemsOf(p.id),got=its.filter(x=>x.got).length;
+  const planned=its.reduce((s,x)=>s+(Number(x.price)||0),0),spent=its.filter(x=>x.got).reduce((s,x)=>s+(Number(x.price)||0),0);
+  $("psub").textContent=(its.length?got+" of "+its.length+" bought":"No items yet")+(planned?" · "+money(spent)+" of "+money(planned):"");
+  const L=$("gilist");L.textContent="";
+  if(!its.length){const d=document.createElement("div");d.className="empty";d.style.cssText="padding:18px 8px;font-size:15px";d.textContent="Nothing here yet. Add a gift idea below.";L.appendChild(d)}
+  its.forEach(x=>{
+    const r=document.createElement("div");r.className="gi"+(x.got?" got":"");
+    const ck=document.createElement("button");ck.type="button";ck.className="gck";ck.setAttribute("aria-label","Mark bought");ck.textContent=x.got?"✓":"";
+    ck.onclick=ev=>{ev.stopPropagation();toggleItem(x)};
+    const t=document.createElement("div");t.className="git";
+    const nm=document.createElement("b");nm.textContent=x.text;t.appendChild(nm);
+    if(x.note){const sm=document.createElement("small");sm.textContent=x.note;t.appendChild(sm)}
+    r.append(ck,t);
+    if(x.secret){const sk=document.createElement("span");sk.textContent="🤫";r.appendChild(sk)}
+    if(x.link){const a=document.createElement("a");a.href=x.link;a.target="_blank";a.rel="noopener noreferrer";a.textContent="🔗";a.onclick=ev=>ev.stopPropagation();r.appendChild(a)}
+    if(Number(x.price)){const pr=document.createElement("span");pr.className="gpr";pr.textContent=money(Number(x.price));r.appendChild(pr)}
+    const wrap=document.createElement("div");wrap.className="swrap gw";
+    const del=document.createElement("button");del.type="button";del.className="swdel";del.textContent="🗑 Remove";
+    del.onclick=()=>{sfx("off");wrap.style.transition="opacity .2s";wrap.style.opacity="0";deleteDoc(doc(col,x.id)).catch(err=>{wrap.style.opacity="1";say("Couldn’t remove: "+err.code)})};
+    swipeable(r,()=>openItem(x));
+    wrap.append(del,r);
+    L.appendChild(wrap);
+  });
+}
+function swipeable(row,onTap){
+  const W=92;let sx=0,sy=0,base=0,drag=false,moved=false,down=false;
+  row._open=false;
+  const set=(x,anim)=>{row.style.transition=anim?"transform .2s":"none";row.style.transform="translateX("+x+"px)"};
+  row.addEventListener("pointerdown",e=>{down=true;drag=false;moved=false;sx=e.clientX;sy=e.clientY;base=row._open?-W:0});
+  row.addEventListener("pointermove",e=>{
+    if(!down)return;
+    const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!drag&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){drag=true;moved=true;try{row.setPointerCapture(e.pointerId)}catch(_){}}
+    if(drag)set(Math.max(-W,Math.min(0,base+dx)),false);
+  });
+  const end=()=>{
+    if(!down)return;down=false;
+    if(drag){const m=/translateX\((-?[\d.]+)px\)/.exec(row.style.transform);const x0=m?parseFloat(m[1]):0;
+      if(x0<-W/2){set(-W,true);row._open=true}else{set(0,true);row._open=false}}
+  };
+  row.addEventListener("pointerup",end);row.addEventListener("pointercancel",end);
+  row.onclick=()=>{
+    if(moved){moved=false;return}
+    if(row._open){set(0,true);row._open=false;return}
+    onTap();
+  };
+}
+function toggleItem(x){
+  const v=!x.got;x.got=v;sfx(v?"on":"off");
+  updateDoc(doc(col,x.id),{got:v}).catch(err=>say("Couldn’t save: "+err.code));
+  const p=gifts.find(g=>g.id===x.pid);
+  if(p){
+    const its=itemsOf(p.id);
+    if(v&&its.length&&its.every(i=>i.got)&&!p.done){p.done=true;updateDoc(doc(col,p.id),{done:true,at:Date.now(),by:who||""}).catch(()=>{})}
+    else if(!v&&p.done&&its.filter(i=>i!==x).every(i=>i.got)){p.done=false;updateDoc(doc(col,p.id),{done:false}).catch(()=>{})}
+  }
+  renderSheet();renderGifts();
+}
+function addGiftItem(){
+  const t=$("gitext").value.trim();if(!t||!povId)return;
+  const pr=parseFloat($("giprice").value);
+  const d={kind:"giftitem",pid:povId,text:t,got:false,order:Date.now(),by:who||"",at:Date.now()};
+  if(isFinite(pr)&&pr>0)d.price=pr;
+  sfx("add");
+  addDoc(col,d).catch(err=>say("Couldn’t add: "+err.code));
+  const p=gifts.find(g=>g.id===povId);
+  if(p&&p.done){p.done=false;updateDoc(doc(col,p.id),{done:false}).catch(()=>{})}
+  $("gitext").value="";$("giprice").value="";
+}
+$("giadd").onclick=addGiftItem;
+$("gitext").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addGiftItem()}});
+$("pclose").onclick=closePerson;
+$("pedit").onclick=()=>{const p=gifts.find(x=>x.id===povId);if(p){closePerson();openEdit(p)}};
+function openItem(x){
+  iItem=x;iArmed=false;
+  $("itext").value=x.text||"";$("iprice").value=Number(x.price)?String(x.price):"";$("inote").value=x.note||"";$("ilink").value=x.link||"";$("isecret").checked=!!x.secret;
+  $("idel").textContent="Delete item";$("iov").classList.add("show");
+}
+function closeItem(){$("iov").classList.remove("show");iItem=null}
+$("icancel").onclick=closeItem;
+$("isave").onclick=()=>{
+  const t=$("itext").value.trim();if(!t||!iItem)return;
+  let link=$("ilink").value.trim();if(link&&!/^https?:\/\//i.test(link))link="https://"+link;
+  const pr=parseFloat($("iprice").value);
+  const pl={text:t,note:$("inote").value.trim(),link:link,secret:$("isecret").checked,price:(isFinite(pr)&&pr>0)?pr:deleteField()};
+  const id=iItem.id;sfx("tick");closeItem();
+  updateDoc(doc(col,id),pl).catch(err=>say("Couldn’t save: "+err.code));
+};
+$("idel").onclick=()=>{
+  if(!iItem)return;
+  if(!iArmed){iArmed=true;$("idel").textContent="Tap again to delete";return}
+  const id=iItem.id;closeItem();
+  deleteDoc(doc(col,id)).catch(err=>say("Couldn’t delete: "+err.code));
+};
 function addGift(){
   const sp=splitEmoji($("gname").value);const v=sp.name;if(!v)return;
   sfx("add");
@@ -449,6 +595,7 @@ $("greset").onclick=()=>{
   if(!gResetArmed){gResetArmed=true;$("greset").textContent="Tap again to clear all ✓";setTimeout(()=>{gResetArmed=false;$("greset").textContent="Start a new year"},4000);return}
   gResetArmed=false;$("greset").textContent="Start a new year";
   gifts.filter(x=>x.done).forEach(x=>{x.done=false;updateDoc(doc(col,x.id),{done:false}).catch(()=>{})});
+  giftItems.filter(x=>x.got).forEach(x=>{x.got=false;updateDoc(doc(col,x.id),{got:false}).catch(()=>{})});
   renderGifts();
 };
 function renderList(){
@@ -517,7 +664,7 @@ function renderHist(){
     h.appendChild(wrap);
   });
 }
-function render(){renderGrid();renderList();renderHist();renderGifts();updateBadge()}
+function render(){renderGrid();renderList();renderHist();renderGifts();renderSheet();updateBadge()}
 
 function setNeeded(i,v){
   sfx(v?"on":"off");
@@ -627,6 +774,7 @@ const renderEd0=makePicker("edpicker",()=>edEmoji,e=>{edEmoji=e;renderEd()});
 function renderEd(){renderEd0();if(edItem)renderColors()}
 function openEdit(i){
   edGift=i.kind==="gift";
+  $("edsecretrow").style.display=edGift?"flex":"none";$("edsecret").checked=!!i.secret;
   $("edtitle").textContent=edGift?"Edit person":"Edit tile";
   $("pv1").querySelector(".n").textContent=edGift?"To do":"Not needed";$("pv2").querySelector(".n").textContent=edGift?"Done":"Needed";
   edItem=i;edEmoji=i.emoji||"🛒";delArmed=false;edHue=Number.isFinite(i.hue)?i.hue:null;edSat=Number.isFinite(i.sat)?i.sat:null;
@@ -638,12 +786,14 @@ $("edcancel").onclick=closeEdit;
 $("edsave").onclick=()=>{
   const sp=splitEmoji($("ednm").value);const v=sp.name;if(!v||!edItem)return;
   sfx("tick");const id=edItem.id,em=sp.emoji||edEmoji;closeEdit();
-  updateDoc(doc(col,id),{name:v,emoji:em,hue:edHue===null?deleteField():edHue,sat:(edSat===null||edHue===null)?deleteField():edSat}).catch(err=>say("Couldn’t save: "+err.code));
+  const pl={name:v,emoji:em,hue:edHue===null?deleteField():edHue,sat:(edSat===null||edHue===null)?deleteField():edSat};if(edGift)pl.secret=$("edsecret").checked;
+  updateDoc(doc(col,id),pl).catch(err=>say("Couldn’t save: "+err.code));
 };
 $("eddel").onclick=()=>{
   if(!edItem)return;
   if(!delArmed){delArmed=true;$("eddel").textContent="Tap again to delete";return}
-  const id=edItem.id;closeEdit();
+  const id=edItem.id;const wasGift=edGift;closeEdit();
+  if(wasGift)giftItems.filter(x=>x.pid===id).forEach(x=>deleteDoc(doc(col,x.id)).catch(()=>{}));
   deleteDoc(doc(col,id)).catch(err=>say("Couldn’t delete: "+err.code));
 };
 
@@ -756,7 +906,8 @@ if(firebaseConfig.apiKey.startsWith("PASTE")){
     const fromCache=!!(snap.metadata&&snap.metadata.fromCache);
     const allDocs=snap.docs.map(d=>({...d.data(),id:d.id}));
     gifts=allDocs.filter(x=>x.kind==="gift");
-    const incoming=allDocs.filter(x=>x.kind!=="gift");
+    giftItems=allDocs.filter(x=>x.kind==="giftitem");
+    const incoming=allDocs.filter(x=>x.kind!=="gift"&&x.kind!=="giftitem");
     if(!fromCache){
       if(synced){
         const fresh=incoming.filter(x=>x.needed&&!prevNeeded[x.id]&&x.by&&x.by!==who&&!(snap.docs.find(d=>d.id===x.id).metadata||{}).hasPendingWrites);
