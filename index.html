@@ -140,6 +140,11 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 .modal .pgrid{grid-template-columns:repeat(6,1fr);max-height:190px}
 .edrow{display:flex;justify-content:space-between;margin-top:6px}
 .danger{color:#e5484d}
+.subnav{display:none;gap:4px;margin:0 0 14px;padding:4px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.subnav.show{display:flex}
+.subnav button{flex:1;position:relative;padding:10px 4px;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+.subnav button.act{background:var(--accent);color:#fff}
+.subnav .bd{position:absolute;top:-9px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e5484d;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
 /* Christmas theme */
 :root[data-theme="christmas"]{color-scheme:dark;--bg:#0f2219;--card:#173226;--text:#fff6e8;--muted:#b7c8b4;--line:#28493a;--ok:#3fbf6f;--tile-s:48%;--tile-l:27%;--hl:.1;--sock-a:#2a4a37;--sock-b:#0f2219;--sock-in1:#ffffff14;--sock-in2:#000a;--sock-out:#0007}
 :root[data-theme="christmas"] body{background:radial-gradient(130% 55% at 50% 0%,#1d4130 0%,#0f2219 65%) fixed #0f2219;padding-top:calc(48px + env(safe-area-inset-top,0px))}
@@ -159,6 +164,12 @@ nav .lights{position:absolute;top:-22px;height:36px}
   <h1>🏠 Supplies</h1>
   <div style="display:flex;gap:8px;align-items:center"><button class="who" id="who" type="button">👤 …</button><button class="who" id="gear" type="button" aria-label="Settings">⚙️</button></div>
 </header>
+
+<div class="subnav show" id="subnav" role="tablist" aria-label="House supplies">
+  <button type="button" data-s="buttons" class="act">🔘 Checklist</button>
+  <button type="button" data-s="list">🛒 List<span class="bd" id="bd2" style="display:none"></span></button>
+  <button type="button" data-s="hist">🕘 History</button>
+</div>
 
 <section class="view show" id="v-buttons">
   <p class="hint">Tap what we’re running low on. Tap again to take it off. Hold a tile and drag to rearrange.</p>
@@ -218,9 +229,7 @@ nav .lights{position:absolute;top:-22px;height:36px}
 
 <nav>
   <div class="lights" aria-hidden="true"></div>
-  <button type="button" data-v="buttons" class="act"><span class="ic">🔘</span>Buttons</button>
-  <button type="button" data-v="list"><span class="ic">🛒</span>List<span class="bd" id="bd" style="display:none"></span></button>
-  <button type="button" data-v="hist"><span class="ic">🕘</span>History</button>
+  <button type="button" data-v="house" class="act"><span class="ic">🏠</span>House supplies<span class="bd" id="bd" style="display:none"></span></button>
   <button type="button" data-v="xmas"><span class="ic">🎄</span>Gifts</button>
 </nav>
 
@@ -308,13 +317,18 @@ function ago(t){
   const h=Math.round(m/60);if(h<24)return h+"h ago";
   const d=Math.round(h/24);return d===1?"yesterday":d+"d ago";
 }
+const HOUSE=["buttons","list","hist"];let lastHouse="buttons";
 function setView(v){
-  view=v;
+  if(v==="house")v=lastHouse;
+  view=v;const inHouse=HOUSE.includes(v);if(inHouse)lastHouse=v;
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("show",s.id==="v-"+v));
-  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.v===v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.v==="house"?inHouse:b.dataset.v===v));
+  $("subnav").classList.toggle("show",inHouse);
+  document.querySelectorAll("#subnav button").forEach(b=>b.classList.toggle("act",b.dataset.s===v));
   window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.querySelectorAll("#subnav button").forEach(b=>b.onclick=()=>setView(b.dataset.s));
 
 function renderWho(){$("who").textContent="👤 "+(who||"Set name")}
 function askName(){$("nm").value=who;$("ov").classList.add("show");setTimeout(()=>$("nm").focus(),50)}
@@ -616,7 +630,7 @@ $("greset").onclick=()=>{
 };
 function renderList(){
   const need=items.filter(i=>i.needed).sort((a,b)=>(a.at||0)-(b.at||0));
-  const bd=$("bd");bd.textContent=need.length;bd.style.display=need.length?"flex":"none";
+  ["bd","bd2"].forEach(id=>{const bd=$(id);bd.textContent=need.length;bd.style.display=need.length?"flex":"none"});
   const l=$("list");l.textContent="";
   if(!need.length){const d=document.createElement("div");d.className="empty";d.textContent=loaded?"All stocked up! 🎉":"Loading…";l.appendChild(d);return}
   need.forEach(i=>{
