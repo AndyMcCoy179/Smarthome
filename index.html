@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Home Supplies v2 (2026-12-07): keycap tiles on top of baseline v1 (flat tiles); colors/sliders, sounds+volume, partner banner, icon badge, swipe-delete history, hold-drag reorder -->
+<!-- Home Supplies v3 (2026-12-09): adds Chores tab (shares categories) and movable bottom tabs. Base v2 (2026-12-07): keycap tiles on top of baseline v1 (flat tiles); colors/sliders, sounds+volume, partner banner, icon badge, swipe-delete history, hold-drag reorder -->
 
 <html lang="en">
 <head>
@@ -149,6 +149,12 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 .subnav button.act{background:var(--accent);color:#fff}
 .subnav .bd{position:absolute;top:-9px;right:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e5484d;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center}
 @media (max-height:500px){nav{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}nav button{padding:7px 4px;display:flex;align-items:center;justify-content:center;gap:6px}nav button .ic{display:inline;font-size:18px}body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
+.tile .cb{position:absolute;top:-8px;left:-6px;z-index:2;min-width:30px;height:26px;padding:0 8px;border-radius:13px;background:var(--card);color:var(--text);border:2px solid var(--line);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:none;box-shadow:0 2px 0 var(--line);white-space:nowrap}
+.tile .cb.late{background:#e5484d;color:#fff;border-color:#b3282d;box-shadow:0 2px 0 #b3282d}.tile .cb.due{background:#ff9f1c;color:#3a2200;border-color:#c77400;box-shadow:0 2px 0 #c77400}
+.addrow2{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-weight:800;font-size:14px;color:var(--muted)}
+select{padding:11px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;min-width:0}
+.addrow2 select{flex:1}.evrow{display:flex;gap:8px;margin:0 0 12px}.evrow input{flex:1}.evrow select{flex:1}
+nav button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}nav button.navdrag{opacity:.3}
 .cchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 #edcatwrap .cchips{margin:4px 0 12px}
 .cchip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:800;font-size:13px;cursor:pointer}
@@ -240,6 +246,27 @@ nav .lights{position:absolute;top:-22px;height:36px}
   <div style="display:flex;justify-content:space-between;margin-top:8px"><button class="ghost" id="greset" type="button">Start a new year</button><button class="ghost" id="gedit" type="button">Edit people</button></div>
 </section>
 
+<section class="view" id="v-chores">
+  <p class="hint">Tap a chore when it’s done. Chores with a repeat come back around when they’re due again.</p>
+  <div class="prog" id="cprog"></div>
+  <div class="fwrap" id="chfwrap">
+    <button class="fbtn" id="chfbtn" type="button" aria-haspopup="menu" aria-expanded="false"><i id="chfdot"></i><span id="chflabel">All chores</span><span aria-hidden="true">▾</span></button>
+    <button class="fclr" id="chfclr" type="button" aria-label="Show all chores" style="display:none">✕</button>
+    <div class="fmenu" id="chfmenu" role="menu"></div>
+  </div>
+  <div class="grid" id="cgrid"></div>
+  <div class="addrow">
+    <button class="emo" id="cemo" type="button" aria-label="Choose emoji">🧹</button>
+    <input id="cname" placeholder="Add a chore…" autocomplete="off" enterkeyhint="done">
+    <button class="btn" id="cadd" type="button">Add</button>
+  </div>
+  <label class="addrow2">Repeat
+    <select id="cevery"><option value="0">No repeat</option><option value="1">Every day</option><option value="3">Every 3 days</option><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option><option value="90">Every 3 months</option><option value="365">Every year</option></select>
+  </label>
+  <div class="picker" id="cpicker"></div>
+  <div style="text-align:right;margin-top:8px"><button class="ghost" id="cedit" type="button">Edit chores</button></div>
+</section>
+
 <div id="pov" class="ovl"><div class="modal pm">
   <div class="phead"><span class="pe" id="pem"></span><div><h2 id="pnm"></h2><div class="psub" id="psub"></div></div></div>
   <div class="gilist" id="gilist"></div>
@@ -287,6 +314,7 @@ nav .lights{position:absolute;top:-22px;height:36px}
   <div class="lights" aria-hidden="true"></div>
   <button type="button" data-v="house" class="act"><span class="ic">🏠</span>House supplies<span class="bd" id="bd" style="display:none"></span></button>
   <button type="button" data-v="xmas"><span class="ic">🎄</span>Gifts</button>
+  <button type="button" data-v="chores"><span class="ic">🧹</span>Chores</button>
 </nav>
 
 <div id="edov" class="ovl">
@@ -301,6 +329,7 @@ nav .lights{position:absolute;top:-22px;height:36px}
       <label class="sl">Color<input type="range" id="sl-h" min="0" max="360" step="1"></label>
       <label class="sl">Vibrancy<input type="range" id="sl-s" min="0" max="140" step="1"></label>
     </details>
+    <div id="edevrow" style="display:none"><div class="lbl">Repeat every <span style="font-weight:600">(optional)</span></div><div class="evrow"><input id="edevn" type="number" min="1" inputmode="numeric" placeholder="No repeat"><select id="edevu"><option value="1">days</option><option value="7">weeks</option><option value="30">months</option><option value="365">years</option></select></div></div>
     <label class="chk" id="edsecretrow" style="display:none"><input type="checkbox" id="edsecret"> 🤫 Secret (only I can see this person)</label>
     <button class="btn" id="edsave" type="button">Save</button>
     <div class="edrow"><button class="ghost" id="edcancel" type="button">Cancel</button><button class="ghost danger" id="eddel" type="button">Delete tile</button></div>
@@ -319,6 +348,8 @@ nav .lights{position:absolute;top:-22px;height:36px}
       <div class="seg" id="s-tiles"></div>
       <div class="lbl">Button style</div>
       <div class="seg" id="s-style"></div>
+      <div class="lbl">Tab order</div>
+      <button class="ghost" id="navreset" type="button">Reset tab order</button>
       <div style="height:6px"></div>
     </details>
     <details class="dd" id="ddS"><summary>🔔 Sound and badge</summary>
@@ -363,7 +394,7 @@ const STARTERS=[["toilet-paper","🧻","Toilet paper"],["paper-towels","🧾","P
 
 const $=id=>document.getElementById(id);
 const say=t=>{$("msg").textContent=t||""};
-let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null,synced=false,prevNeeded={},gifts=[],giftItems=[],gediting=false,povId=null,iItem=null,iArmed=false;
+let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null,synced=false,prevNeeded={},gifts=[],giftItems=[],chores=[],cediting=false,gediting=false,povId=null,iItem=null,iArmed=false;
 
 try{who=localStorage.getItem("supplies-who")||""}catch(e){}
 
@@ -384,7 +415,52 @@ function setView(v){
   document.querySelectorAll("#subnav button").forEach(b=>b.classList.toggle("act",b.dataset.s===v));
   window.scrollTo(0,0);
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+const NAVDEF=["house","xmas","chores"];
+let navOrder=NAVDEF.slice(),navSuppress=0,navDragging=false;
+try{const o=JSON.parse(localStorage.getItem("supplies-nav")||"[]");if(Array.isArray(o)){navOrder=o.filter(x=>NAVDEF.includes(x));NAVDEF.forEach(x=>{if(!navOrder.includes(x))navOrder.push(x)})}}catch(e){}
+function applyNav(){document.querySelectorAll("nav button").forEach(b=>{b.style.order=String(navOrder.indexOf(b.dataset.v))})}
+function saveNav(){try{localStorage.setItem("supplies-nav",JSON.stringify(navOrder))}catch(e){}}
+applyNav();
+document.querySelectorAll("nav button").forEach(b=>{
+  b.onclick=()=>{if(Date.now()<navSuppress)return;setView(b.dataset.v)};
+  let timer=null,sx=0,active=false,clone=null,offX=0;
+  const nav=document.querySelector("nav");
+  const btns=()=>Array.from(nav.querySelectorAll("button"));
+  const onMove=e=>{
+    if(!active)return;
+    clone.style.left=(e.clientX-offX)+"px";
+    const over=btns().find(t=>{if(t===b)return false;const r=t.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right});
+    if(over){const f=navOrder.indexOf(b.dataset.v),t=navOrder.indexOf(over.dataset.v);if(f>-1&&t>-1&&f!==t){navOrder.splice(t,0,navOrder.splice(f,1)[0]);applyNav()}}
+  };
+  const finish=save=>{
+    document.removeEventListener("pointermove",onMove,true);document.removeEventListener("pointerup",onUp,true);document.removeEventListener("pointercancel",onCan,true);
+    if(clone){clone.remove();clone=null}
+    b.classList.remove("navdrag");active=false;navDragging=false;navSuppress=Date.now()+400;
+    if(save)saveNav();
+  };
+  const onUp=()=>{if(active)finish(true)};
+  const onCan=()=>{if(active)finish(true)};
+  b.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"&&e.button!==0)return;
+    sx=e.clientX;clearTimeout(timer);
+    timer=setTimeout(()=>{
+      timer=null;active=true;navDragging=true;
+      const r=b.getBoundingClientRect();offX=sx-r.left;
+      clone=b.cloneNode(true);
+      Object.assign(clone.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:"0",zIndex:"90",pointerEvents:"none",transform:"scale(1.1)",boxShadow:"0 8px 18px #0005",order:"0"});
+      nav.appendChild(clone);b.classList.add("navdrag");
+      document.addEventListener("pointermove",onMove,true);document.addEventListener("pointerup",onUp,true);document.addEventListener("pointercancel",onCan,true);
+      sfx("tick");
+    },420);
+  });
+  b.addEventListener("pointermove",e=>{if(timer&&Math.abs(e.clientX-sx)>10){clearTimeout(timer);timer=null}});
+  const stop=()=>{if(timer){clearTimeout(timer);timer=null}};
+  b.addEventListener("pointerup",stop);b.addEventListener("pointercancel",stop);
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+});
+document.querySelector("nav").addEventListener("touchmove",e=>{if(navDragging)e.preventDefault()},{passive:false});
+$("navreset").onclick=()=>{navOrder=NAVDEF.slice();applyNav();saveNav()};
+
 document.querySelectorAll("#subnav button").forEach(b=>b.onclick=()=>setView(b.dataset.s));
 
 function renderWho(){$("who").textContent="👤 "+(who||"Set name")}
@@ -518,7 +594,7 @@ function renderCatList(){
   const list=sortedCats();
   if(!list.length){const d=document.createElement("div");d.className="empty";d.style.cssText="padding:14px 8px;font-size:15px";d.textContent="No categories yet. Add one below.";L.appendChild(d)}
   list.forEach(c=>{
-    const n=items.filter(i=>i.cat===c.id).length;
+    const n=items.filter(i=>i.cat===c.id).length+chores.filter(i=>i.cat===c.id).length;
     const b=document.createElement("button");b.type="button";b.className="catrow";
     const sw=document.createElement("i");sw.style.background=catDot(c);
     const nm=document.createElement("b");nm.textContent=c.name;
@@ -768,6 +844,114 @@ $("greset").onclick=()=>{
   giftItems.filter(x=>x.got).forEach(x=>{x.got=false;updateDoc(doc(col,x.id),{got:false}).catch(()=>{})});
   renderGifts();
 };
+let chFilter=null;try{chFilter=localStorage.getItem("supplies-cfilter")||null}catch(e){}
+const chIn=c=>!chFilter||(chFilter==="_none"?!catOf(c):c.cat===chFilter);
+function closeChF(){$("chfmenu").classList.remove("show");$("chfbtn").setAttribute("aria-expanded","false")}
+function setChFilter(f){chFilter=f;try{f?localStorage.setItem("supplies-cfilter",f):localStorage.removeItem("supplies-cfilter")}catch(e){}closeChF();renderChFilter();renderChores()}
+function renderChFilter(){
+  if(chFilter&&chFilter!=="_none"&&loaded&&!cats.find(c=>c.id===chFilter))chFilter=null;
+  const c=chFilter&&chFilter!=="_none"?cats.find(x=>x.id===chFilter):null;
+  $("chflabel").textContent=c?c.name:chFilter==="_none"?"No category":"All chores";
+  $("chfdot").style.background=c?catDot(c):chFilter==="_none"?"var(--line)":"";
+  $("chfclr").style.display=chFilter?"":"none";
+  $("cname").placeholder=c?"Add to "+c.name+"…":"Add a chore…";
+  const m=$("chfmenu");m.textContent="";
+  const row=(f,label,dot,n)=>{const b=document.createElement("button");b.type="button";b.setAttribute("role","menuitemradio");if((chFilter||null)===f)b.className="sel";
+    const i=document.createElement("i");i.style.background=dot;const t=document.createElement("span");t.textContent=label;b.append(i,t);
+    const sm=document.createElement("small");sm.textContent=n;b.appendChild(sm);
+    b.onclick=()=>setChFilter(f);m.appendChild(b)};
+  row(null,"All chores","conic-gradient(#ff5a5a,#ffd24a,#5adf7a,#4ab4ff,#b06bff,#ff5a5a)",chores.length);
+  sortedCats().forEach(x=>row(x.id,x.name,catDot(x),chores.filter(i=>i.cat===x.id).length));
+  const none=chores.filter(i=>!catOf(i)).length;
+  if(cats.length&&none)row("_none","No category","var(--line)",none);
+  m.appendChild(document.createElement("hr"));
+  const mg=document.createElement("button");mg.type="button";mg.textContent="🎨 Manage categories…";mg.onclick=()=>{closeChF();openCats()};m.appendChild(mg);
+}
+$("chfbtn").onclick=e=>{e.stopPropagation();const open=!$("chfmenu").classList.contains("show");renderChFilter();$("chfmenu").classList.toggle("show",open);$("chfbtn").setAttribute("aria-expanded",String(open))};
+$("chfclr").onclick=()=>setChFilter(null);
+document.addEventListener("click",e=>{if($("chfmenu").classList.contains("show")&&!$("chfwrap").contains(e.target))closeChF()});
+const CH_AGO=864e5;
+function chStatus(c){
+  const e=Number(c.every)||0,last=Number(c.lastDone)||0,now=Date.now();
+  if(!last)return e?{st:"due",t:"⏰ Due"}:{st:"todo",t:""};
+  if(!e)return {st:"ok",t:ago(last)};
+  const due=last+e*CH_AGO;
+  if(now<due){const d=Math.ceil((due-now)/CH_AGO);return {st:"ok",t:"in "+(d>=60?Math.round(d/30)+"mo":d>=14?Math.round(d/7)+"w":d+"d")}}
+  const late=Math.floor((now-due)/CH_AGO);
+  return late<1?{st:"due",t:"⏰ Today"}:{st:"late",t:"⏰ "+late+"d late"};
+}
+function setPill(t,s){
+  let p=t.querySelector(".cb");
+  if(!s.t){if(p)p.remove();return}
+  if(!p){p=document.createElement("span");t.appendChild(p)}
+  p.className="cb "+s.st;p.textContent=s.t;
+}
+function renderChores(){
+  const g=$("cgrid");if(!g)return;
+  const sorted=chores.filter(chIn).sort((a,b)=>(a.order||0)-(b.order||0));
+  const stat=sorted.map(c=>chStatus(c));
+  const dueN=stat.filter(x=>x.st==="due"||x.st==="late").length;
+  $("cprog").textContent=sorted.length?(dueN?"⏰ "+dueN+" due":"✅ All caught up")+" · "+sorted.length+" chore"+(sorted.length===1?"":"s"):"";
+  $("cedit").textContent=cediting?"Done":"Edit chores";
+  const sig=(cediting?"E":"N")+(chFilter||"")+"|"+sorted.map(i=>[i.id,i.emoji,i.name,tileColor(i).join(","),i.every].join("~")).join("|");
+  if(g._sig===sig){
+    sorted.forEach((c,k)=>{
+      const t=Array.from(g.children).find(x=>x.dataset&&x.dataset.id===c.id);if(!t)return;
+      const s=stat[k],on=s.st==="ok"&&!cediting;
+      t.classList.toggle("on",on);
+      const ck=t.querySelector(".ck");
+      if(on&&!ck){const x=document.createElement("span");x.className="ck";x.textContent="✓";t.appendChild(x)}else if(!on&&ck)ck.remove();
+      setPill(t,cediting?{t:""}:s);
+    });
+    return;
+  }
+  g._sig=sig;g.textContent="";
+  if(!sorted.length){const d=document.createElement("div");d.className="empty";d.style.gridColumn="1/-1";{const cc=chFilter&&chFilter!=="_none"&&cats.find(x=>x.id===chFilter);d.textContent=cc?"Nothing in "+cc.name+" yet. Add a chore below.":chFilter?"Every chore has a category.":"No chores yet. Add the first one below."}g.appendChild(d);return}
+  sorted.forEach((i,k)=>{
+    const cur=()=>chores.find(x=>x.id===i.id)||i;
+    const s=stat[k];
+    const b=document.createElement("button");b.type="button";
+    b.className="tile"+(s.st==="ok"&&!cediting?" on":"");
+    {const [hh,kk]=tileColor(i);b.style.setProperty("--h",hh);b.style.setProperty("--k",kk);tileText(b,hh,kk)}
+    const e=document.createElement("span");e.className="e";e.textContent=i.emoji||"🧹";
+    const n=document.createElement("span");n.className="n";n.textContent=i.name;
+    b.dataset.id=i.id;b.append(e,n);
+    if(cediting){
+      const x=document.createElement("span");x.className="x";x.textContent="✎";b.appendChild(x);
+      b.onclick=()=>openEdit(cur());
+    }else{
+      if(s.st==="ok"){const c=document.createElement("span");c.className="ck";c.textContent="✓";b.appendChild(c)}
+      setPill(b,s);
+      b.onclick=()=>{
+        const c=cur();
+        if(chStatus(c).st==="ok"){
+          const prev=Number(c.prevDone)||0;c.lastDone=prev;c.prevDone=0;sfx("off");
+          updateDoc(doc(col,c.id),{lastDone:prev?prev:deleteField(),prevDone:deleteField()}).catch(err=>say("Couldn’t save: "+err.code));
+        }else{
+          const old=Number(c.lastDone)||0,nowT=Date.now();c.prevDone=old;c.lastDone=nowT;sfx("on");
+          updateDoc(doc(col,c.id),{lastDone:nowT,prevDone:old?old:deleteField(),doneBy:who||""}).catch(err=>say("Couldn’t save: "+err.code));
+        }
+        renderChores();
+      };
+    }
+    attachPress(b);
+    g.appendChild(b);
+  });
+}
+setInterval(()=>{try{renderChores()}catch(e){}},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){try{renderChores()}catch(e){}}});
+function addChore(){
+  const sp=splitEmoji($("cname").value);const v=sp.name;if(!v)return;
+  sfx("add");
+  const d={kind:"chore",name:v,emoji:sp.emoji||cpick,order:Date.now(),by:who||"",at:Date.now()};
+  if(chFilter&&chFilter!=="_none"&&cats.find(c=>c.id===chFilter))d.cat=chFilter;
+  const ev=parseInt($("cevery").value,10);if(ev>0)d.every=ev;
+  addDoc(col,d).catch(err=>say("Couldn’t add: "+err.code));
+  $("cname").value="";
+}
+$("cadd").onclick=addChore;
+$("cname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addChore()}});
+$("cedit").onclick=()=>{cediting=!cediting;renderChores()};
 function renderList(){
   const need=items.filter(i=>i.needed).sort((a,b)=>(a.at||0)-(b.at||0));
   ["bd","bd2"].forEach(id=>{const bd=$(id);bd.textContent=need.length;bd.style.display=need.length?"flex":"none"});
@@ -851,13 +1035,13 @@ $("cedsave").onclick=()=>{
 };
 $("ceddel").onclick=()=>{
   if(!cedItem)return;
-  const n=items.filter(i=>i.cat===cedItem.id).length;
+  const n=items.filter(i=>i.cat===cedItem.id).length+chores.filter(i=>i.cat===cedItem.id).length;
   if(!cedArmed){cedArmed=true;$("ceddel").textContent=n?"Tap again: "+n+(n===1?" tile goes":" tiles go")+" back to no category":"Tap again to delete";return}
   const id=cedItem.id;closeCed();
-  items.filter(i=>i.cat===id).forEach(i=>updateDoc(doc(col,i.id),{cat:deleteField()}).catch(()=>{}));
+  items.concat(chores).filter(i=>i.cat===id).forEach(i=>updateDoc(doc(col,i.id),{cat:deleteField()}).catch(()=>{}));
   deleteDoc(doc(col,id)).catch(err=>say("Couldn’t delete: "+err.code));
 };
-function render(){renderFilter();if($("catov").classList.contains("show"))renderCatList();if($("edov").classList.contains("show"))renderEdCats();renderGrid();renderList();renderHist();renderGifts();renderSheet();updateBadge()}
+function render(){renderFilter();renderChFilter();if($("catov").classList.contains("show"))renderCatList();if($("edov").classList.contains("show"))renderEdCats();renderGrid();renderList();renderHist();renderGifts();renderChores();renderSheet();updateBadge()}
 
 function setNeeded(i,v){
   sfx(v?"on":"off");
@@ -945,6 +1129,11 @@ const renderGAdd=makePicker("gpicker",()=>gpick,e=>setGPick(e));
 function setGPick(e){gpick=e;$("gemo").textContent=e;$("gpicker").classList.remove("show");renderGAdd()}
 $("gemo").onclick=()=>{const p=$("gpicker");p.classList.toggle("show");if(p.classList.contains("show"))renderGAdd()};
 renderGAdd();
+let cpick="🧹";
+const renderCAdd=makePicker("cpicker",()=>cpick,e=>setCPick(e));
+function setCPick(e){cpick=e;$("cemo").textContent=e;$("cpicker").classList.remove("show");renderCAdd()}
+$("cemo").onclick=()=>{const p=$("cpicker");p.classList.toggle("show");if(p.classList.contains("show"))renderCAdd()};
+renderCAdd();
 
 let edItem=null,edEmoji="🛒",delArmed=false,edHue=null,edSat=null,edGift=false;
 const HUES=[4,24,45,90,150,175,200,225,265,300,330];
@@ -967,12 +1156,14 @@ $("sl-s").oninput=e=>{edSat=Number(e.target.value)/100;if(edHue===null)edHue=cur
 const renderEd0=makePicker("edpicker",()=>edEmoji,e=>{edEmoji=e;renderEd()});
 function renderEd(){renderEd0();if(edItem)renderColors()}
 function openEdit(i){
-  edGift=i.kind==="gift";
+  edGift=i.kind==="gift";const edChore=i.kind==="chore";
+  $("edevrow").style.display=edChore?"block":"none";
+  if(edChore){const ev=Number(i.every)||0;let u=1;[365,30,7,1].some(x=>{if(ev&&ev%x===0){u=x;return true}return false});$("edevu").value=String(u);$("edevn").value=ev?String(ev/u):""}
   $("edsecretrow").style.display=edGift?"flex":"none";$("edsecret").checked=!!i.secret;
-  $("edtitle").textContent=edGift?"Edit person":"Edit tile";
-  $("pv1").querySelector(".n").textContent=edGift?"To do":"Not needed";$("pv2").querySelector(".n").textContent=edGift?"Done":"Needed";
+  $("edtitle").textContent=edGift?"Edit person":edChore?"Edit chore":"Edit tile";
+  $("pv1").querySelector(".n").textContent=edGift?"To do":edChore?"Due":"Not needed";$("pv2").querySelector(".n").textContent=edGift?"Done":edChore?"Done":"Needed";
   edItem=i;edEmoji=i.emoji||"🛒";delArmed=false;edHue=Number.isFinite(i.hue)?i.hue:null;edSat=Number.isFinite(i.sat)?i.sat:null;
-  $("ednm").value=i.name||"";$("eddel").textContent=edGift?"Delete person":"Delete tile";
+  $("ednm").value=i.name||"";$("eddel").textContent=edGift?"Delete person":edChore?"Delete chore":"Delete tile";
   edCat=edGift?null:(i.cat||null);
   $("ddE").open=false;$("ddC").open=false;renderEd();renderColors();renderEdCats();$("edov").classList.add("show");
 }
@@ -982,6 +1173,7 @@ $("edsave").onclick=()=>{
   const sp=splitEmoji($("ednm").value);const v=sp.name;if(!v||!edItem)return;
   sfx("tick");const id=edItem.id,em=sp.emoji||edEmoji;closeEdit();
   const pl={name:v,emoji:em,hue:edHue===null?deleteField():edHue,sat:(edSat===null||edHue===null)?deleteField():edSat};if(edGift)pl.secret=$("edsecret").checked;else pl.cat=edCat||deleteField();
+  if($("edevrow").style.display!=="none"){const n=parseInt($("edevn").value,10);pl.every=(n>0)?n*Number($("edevu").value):deleteField()}
   updateDoc(doc(col,id),pl).catch(err=>say("Couldn’t save: "+err.code));
 };
 $("eddel").onclick=()=>{
@@ -1131,7 +1323,8 @@ if(firebaseConfig.apiKey.startsWith("PASTE")){
     gifts=allDocs.filter(x=>x.kind==="gift");
     giftItems=allDocs.filter(x=>x.kind==="giftitem");
     cats=allDocs.filter(x=>x.kind==="cat");
-    const incoming=allDocs.filter(x=>x.kind!=="gift"&&x.kind!=="giftitem"&&x.kind!=="cat");
+    chores=allDocs.filter(x=>x.kind==="chore");
+    const incoming=allDocs.filter(x=>x.kind!=="gift"&&x.kind!=="giftitem"&&x.kind!=="cat"&&x.kind!=="chore");
     if(!fromCache){
       if(synced){
         const fresh=incoming.filter(x=>x.needed&&!prevNeeded[x.id]&&x.by&&x.by!==who&&!(snap.docs.find(d=>d.id===x.id).metadata||{}).hasPendingWrites);
