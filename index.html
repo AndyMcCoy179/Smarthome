@@ -852,7 +852,23 @@ function fillLights(){
   });
 }
 window.addEventListener("resize",()=>{if(cfg.theme==="christmas")fillLights()});
-window.addEventListener("orientationchange",()=>setTimeout(()=>{if(cfg.theme==="christmas")fillLights()},300));
+// Foldables and rotation: some browsers keep the bottom bar where the old screen edge was for a moment.
+// Whenever the screen size changes, re-place the fixed bars every frame for about half a second.
+let settleLeft=0;
+function settle(){
+  const run=settleLeft===0;settleLeft=30;if(!run)return;
+  const step=()=>{
+    document.querySelectorAll("nav,.lights").forEach(el=>{const d=el.style.display;el.style.display="none";void el.offsetHeight;el.style.display=d});
+    window.scrollBy(0,0);
+    if(cfg.theme==="christmas")fillLights();
+    if(--settleLeft>0)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+["resize","orientationchange","pageshow"].forEach(ev=>window.addEventListener(ev,settle));
+if(window.visualViewport)window.visualViewport.addEventListener("resize",settle);
+if(window.ResizeObserver)new ResizeObserver(settle).observe(document.documentElement);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)settle()});
 function recolor(){$("grid")._sig=null;$("ggrid")._sig=null;renderGrid();renderGifts()}
 let toastTimer=null;
 function toast(emoji,text){
