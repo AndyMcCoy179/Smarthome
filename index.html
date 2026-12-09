@@ -37,7 +37,10 @@ h1{font-size:28px;margin:0;font-weight:900;letter-spacing:-.02em}
 .tile .gb{position:absolute;top:-8px;left:-6px;z-index:2;min-width:34px;height:30px;padding:0 8px;border-radius:15px;background:var(--card);color:var(--text);border:2px solid var(--line);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:none;box-shadow:0 2px 0 var(--line);cursor:pointer}
 .tile .sk{position:absolute;right:8px;bottom:6px;font-size:14px;text-shadow:none}
 .pm{max-width:380px}.phead{display:flex;align-items:center;gap:12px;margin-bottom:10px}.phead .pe{font-size:40px}.phead h2{margin:0}.psub{color:var(--muted);font-size:13px;font-weight:700}
-.gilist{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;max-height:46vh;overflow:auto}
+.gilist{display:flex;flex-direction:column;gap:8px;margin:6px -4px 12px;padding:2px 4px;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.gilist>*{flex:none}
+.modal.pm{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;overflow:hidden}
+.pm .phead,.pm .gadd,.pm .edrow{flex:none}
 .gi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer}
 .gi .gck{flex:none;width:30px;height:30px;border-radius:9px;border:3px solid var(--line);background:var(--bg);color:#fff;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .gi.got .gck{background:var(--ok);border-color:var(--ok)}
@@ -137,9 +140,21 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 .modal .pgrid{grid-template-columns:repeat(6,1fr);max-height:190px}
 .edrow{display:flex;justify-content:space-between;margin-top:6px}
 .danger{color:#e5484d}
+/* Christmas theme */
+:root[data-theme="christmas"]{color-scheme:dark;--bg:#0f2219;--card:#173226;--text:#fff6e8;--muted:#b7c8b4;--line:#28493a;--ok:#3fbf6f;--tile-s:48%;--tile-l:27%;--hl:.1;--sock-a:#2a4a37;--sock-b:#0f2219;--sock-in1:#ffffff14;--sock-in2:#000a;--sock-out:#0007}
+:root[data-theme="christmas"] body{background:radial-gradient(130% 55% at 50% 0%,#1d4130 0%,#0f2219 65%) fixed #0f2219;padding-top:calc(48px + env(safe-area-inset-top,0px))}
+.lights{display:none;position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:40px;pointer-events:none;z-index:5;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24'%3E%3Cpath d='M0 4 Q30 22 60 4' fill='none' stroke='%23356b48' stroke-width='2'/%3E%3C/svg%3E") repeat-x 0 0/60px 24px}
+:root[data-theme="christmas"] .lights{display:block}
+nav .lights{position:absolute;top:-22px;height:36px}
+.lights i{position:absolute;top:9px;width:10px;height:15px;margin-left:-5px;border-radius:50% 50% 45% 45%/40% 40% 60% 60%;background:radial-gradient(circle at 40% 32%,#ffffffb0 0 16%,var(--c) 48%);box-shadow:0 0 6px 1px var(--c),0 0 18px 4px var(--g,transparent);animation:twinkle 2.4s ease-in-out infinite}
+.lights i::before{content:"";position:absolute;left:2px;top:-4px;width:6px;height:5px;border-radius:2px;background:#24382b}
+.lights i:nth-child(odd){transform:rotate(-9deg)}.lights i:nth-child(even){transform:rotate(9deg)}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.4;box-shadow:0 0 2px var(--c)}}
+@media (prefers-reduced-motion:reduce){.lights i{animation:none}}
 </style>
 </head>
 <body>
+<div class="lights" aria-hidden="true"></div>
 <header>
   <h1>🏠 Supplies</h1>
   <div style="display:flex;gap:8px;align-items:center"><button class="who" id="who" type="button">👤 …</button><button class="who" id="gear" type="button" aria-label="Settings">⚙️</button></div>
@@ -202,6 +217,7 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
 <div id="diag" style="color:var(--muted);font-size:12px;margin-top:6px;word-break:break-word"></div>
 
 <nav>
+  <div class="lights" aria-hidden="true"></div>
   <button type="button" data-v="buttons" class="act"><span class="ic">🔘</span>Buttons</button>
   <button type="button" data-v="list"><span class="ic">🛒</span>List<span class="bd" id="bd" style="display:none"></span></button>
   <button type="button" data-v="hist"><span class="ic">🕘</span>History</button>
@@ -285,7 +301,7 @@ let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=nul
 
 try{who=localStorage.getItem("supplies-who")||""}catch(e){}
 
-function hue(s){if(cfg.tiles==="accent")return ACCENTS[cfg.accent].h;let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function hue(s){const X=cfg.theme==="christmas";if(cfg.tiles==="accent")return X?355:ACCENTS[cfg.accent].h;let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return X?[355,145,45][h%3]:h}
 function ago(t){
   const m=Math.round((Date.now()-t)/60000);
   if(m<1)return "just now";if(m<60)return m+"m ago";
@@ -799,14 +815,25 @@ $("eddel").onclick=()=>{
 
 const ACCENTS=[{n:"Orange",c:"#ff6b35",d:"#c94d1c",h:18},{n:"Blue",c:"#3b82f6",d:"#2358b8",h:217},{n:"Green",c:"#22a06b",d:"#167a50",h:158},{n:"Pink",c:"#ec4899",d:"#b22d74",h:330},{n:"Purple",c:"#8b5cf6",d:"#5f3dc4",h:258},{n:"Teal",c:"#14b8a6",d:"#0e8a7c",h:173}];
 let cfg={theme:"auto",accent:0,tiles:"rainbow",sound:"on",vol:70,badge:"off",style:"keycap"};
-try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent";if(c.sound==="off")cfg.sound="off";if(c.badge==="on")cfg.badge="on";if(c.style==="flat")cfg.style="flat";if(Number.isFinite(c.vol))cfg.vol=Math.max(0,Math.min(100,c.vol))}catch(e){}
+try{const c=JSON.parse(localStorage.getItem("supplies-cfg")||"{}");if(["auto","light","dark","christmas"].includes(c.theme))cfg.theme=c.theme;if(Number.isInteger(c.accent)&&ACCENTS[c.accent])cfg.accent=c.accent;if(c.tiles==="accent")cfg.tiles="accent";if(c.sound==="off")cfg.sound="off";if(c.badge==="on")cfg.badge="on";if(c.style==="flat")cfg.style="flat";if(Number.isFinite(c.vol))cfg.vol=Math.max(0,Math.min(100,c.vol))}catch(e){}
 function applyCfg(){
   const r=document.documentElement,a=ACCENTS[cfg.accent];
   if(cfg.theme==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",cfg.theme);
   r.setAttribute("data-style",cfg.style==="flat"?"flat":"keycap");
-  r.style.setProperty("--accent",a.c);r.style.setProperty("--accent-d",a.d);
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",a.c);
+  const X=cfg.theme==="christmas";
+  r.style.setProperty("--accent",X?"#d7263d":a.c);r.style.setProperty("--accent-d",X?"#9e1a2b":a.d);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",X?"#0f2219":a.c);
+  if(X)fillLights();
 }
+const BULBS=["#ff4d5e","#3fdc7a","#ffd34d","#4db4ff","#ff8a3d","#ff6fb5"];
+function fillLights(){
+  document.querySelectorAll(".lights").forEach(el=>{
+    const n=Math.ceil((el.clientWidth||window.innerWidth)/30)+1;if(el._n===n)return;el._n=n;
+    el.innerHTML=Array.from({length:n},(_,k)=>{const c=BULBS[k%BULBS.length];return '<i style="left:'+(15+k*30)+'px;--c:'+c+';--g:'+c+'66;animation-delay:'+(-((k*7)%11)*.23).toFixed(2)+'s;animation-duration:'+(2+((k*5)%7)*.25).toFixed(2)+'s"></i>'}).join("");
+  });
+}
+window.addEventListener("resize",()=>{if(cfg.theme==="christmas")fillLights()});
+function recolor(){$("grid")._sig=null;$("ggrid")._sig=null;renderGrid();renderGifts()}
 let toastTimer=null;
 function toast(emoji,text){
   const t=$("toast");t.textContent="";
@@ -861,7 +888,7 @@ function sfx(k){
 function saveCfg(){try{localStorage.setItem("supplies-cfg",JSON.stringify(cfg))}catch(e){}}
 function seg(id,opts,key){
   const el=$(id);el.textContent="";
-  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();renderGrid();if(key==="sound")sfx("on");if(key==="badge"){if(v==="on"&&window.Notification&&Notification.permission==="default"){try{Notification.requestPermission().then(()=>{updateBadge();badgeStatus()})}catch(e){}}updateBadge()}};el.appendChild(b)});
+  opts.forEach(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cfg[key]===v)b.className="act";b.onclick=()=>{cfg[key]=v;saveCfg();applyCfg();buildSettings();recolor();if(key==="sound")sfx("on");if(key==="badge"){if(v==="on"&&window.Notification&&Notification.permission==="default"){try{Notification.requestPermission().then(()=>{updateBadge();badgeStatus()})}catch(e){}}updateBadge()}};el.appendChild(b)});
 }
 function badgeStatus(){
   const el=$("badgestat");if(!el)return;
@@ -875,14 +902,14 @@ function badgeStatus(){
 }
 function buildSettings(){
   badgeStatus();
-  seg("s-theme",[["auto","Auto"],["light","☀️ Light"],["dark","🌙 Dark"]],"theme");
+  seg("s-theme",[["auto","Auto"],["light","☀️ Light"],["dark","🌙 Dark"],["christmas","🎄 Xmas"]],"theme");
   seg("s-tiles",[["rainbow","🌈 Rainbow"],["accent","One color"]],"tiles");
   $("sl-v").value=cfg.vol;$("vol-wrap").style.opacity=cfg.sound==="off"?".4":"1";
   seg("s-style",[["keycap","⌨️ Keycap"],["flat","▭ Flat"]],"style");
   seg("s-badge",[["on","🔴 On"],["off","Off"]],"badge");
   seg("s-sound",[["on","🔊 On"],["off","🔇 Off"]],"sound");
   const sw=$("s-accent");sw.textContent="";
-  ACCENTS.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.style.background=a.c;b.setAttribute("aria-label",a.n);if(cfg.accent===i)b.className="act";b.onclick=()=>{cfg.accent=i;saveCfg();applyCfg();buildSettings();renderGrid()};sw.appendChild(b)});
+  ACCENTS.forEach((a,i)=>{const b=document.createElement("button");b.type="button";b.style.background=a.c;b.setAttribute("aria-label",a.n);if(cfg.accent===i)b.className="act";b.onclick=()=>{cfg.accent=i;saveCfg();applyCfg();buildSettings();recolor()};sw.appendChild(b)});
 }
 $("sl-v").oninput=e=>{cfg.vol=Number(e.target.value);saveCfg()};
 $("sl-v").onchange=()=>sfx("on");
