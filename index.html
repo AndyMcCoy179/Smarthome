@@ -33,6 +33,7 @@ h1{font-size:28px;margin:0;font-weight:900;letter-spacing:-.02em}
 .csw{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.csw button{width:34px;height:34px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0;font-size:11px;font-weight:900;color:#fff;cursor:pointer}.csw button.sel{box-shadow:0 0 0 3px var(--text)}.csw .auto{background:conic-gradient(#ff5a5a,#ffd24a,#5adf7a,#4ab4ff,#b06bff,#ff5a5a)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--hl:.1;--sock-a:#3b3329;--sock-b:#1c1712;--sock-in1:#ffffff14;--sock-in2:#000a;--sock-out:#0007}}
 :root[data-theme="dark"]{--hl:.1;--sock-a:#3b3329;--sock-b:#1c1712;--sock-in1:#ffffff14;--sock-in2:#000a;--sock-out:#0007}
+.prog{font-weight:900;font-size:16px;margin:2px 0 14px}.prog .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.prog .bar i{display:block;height:100%;background:var(--ok);border-radius:6px;transition:width .3s}
 .sl{display:block;margin:2px 0 10px;font-size:12px;font-weight:800;color:var(--muted)}
 .sl input{display:block;width:100%;height:26px;margin:4px 0 0;-webkit-appearance:none;appearance:none;border-radius:13px;border:2px solid var(--line);outline:none}
 .sl input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--text);box-shadow:0 2px 4px #0004}
@@ -152,6 +153,19 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
   <div class="list" id="hist"></div>
 </section>
 
+<section class="view" id="v-xmas">
+  <p class="hint">Christmas people. Tap someone once their gift is taken care of. Tap again to undo.</p>
+  <div class="prog" id="gprog"></div>
+  <div class="grid" id="ggrid"></div>
+  <div class="addrow">
+    <button class="emo" id="gemo" type="button" aria-label="Choose emoji">🎁</button>
+    <input id="gname" placeholder="Add a person…" autocomplete="off" enterkeyhint="done">
+    <button class="btn" id="gadd" type="button">Add</button>
+  </div>
+  <div class="picker" id="gpicker"></div>
+  <div style="display:flex;justify-content:space-between;margin-top:8px"><button class="ghost" id="greset" type="button">Start a new year</button><button class="ghost" id="gedit" type="button">Edit people</button></div>
+</section>
+
 <div id="msg"></div>
 <div id="toast" role="status"></div>
 <div id="diag" style="color:var(--muted);font-size:12px;margin-top:6px;word-break:break-word"></div>
@@ -160,11 +174,12 @@ nav .bd{position:absolute;top:-8px;right:10px;min-width:22px;height:22px;padding
   <button type="button" data-v="buttons" class="act"><span class="ic">🔘</span>Buttons</button>
   <button type="button" data-v="list"><span class="ic">🛒</span>List<span class="bd" id="bd" style="display:none"></span></button>
   <button type="button" data-v="hist"><span class="ic">🕘</span>History</button>
+  <button type="button" data-v="xmas"><span class="ic">🎄</span>Gifts</button>
 </nav>
 
 <div id="edov" class="ovl">
   <div class="modal">
-    <h2>Edit tile</h2>
+    <h2 id="edtitle">Edit tile</h2>
     <input id="ednm" placeholder="Name" autocomplete="off" maxlength="30">
     <details class="dd" id="ddE"><summary>Emoji <span class="chip" id="sumE"></span></summary><div class="picker" id="edpicker"></div></details>
     <details class="dd" id="ddC"><summary>Color <span class="chip" id="sumC"></span></summary>
@@ -234,7 +249,7 @@ const STARTERS=[["toilet-paper","🧻","Toilet paper"],["paper-towels","🧾","P
 
 const $=id=>document.getElementById(id);
 const say=t=>{$("msg").textContent=t||""};
-let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null,synced=false,prevNeeded={};
+let items=[],hist=[],view="buttons",editing=false,loaded=false,col=null,hcol=null,seeded=false,who="",popId=null,synced=false,prevNeeded={},gifts=[],gediting=false;
 
 try{who=localStorage.getItem("supplies-who")||""}catch(e){}
 
@@ -365,6 +380,77 @@ function renderGrid(){
   });
   $("edit").textContent=editing?"Done":"Edit tiles";
 }
+function attachPress(b){
+  const off=()=>setTimeout(()=>b.classList.remove("pressing"),200);
+  b.addEventListener("pointerdown",()=>b.classList.add("pressing"));
+  b.addEventListener("pointerup",off);b.addEventListener("pointercancel",off);
+  b.addEventListener("pointerleave",()=>b.classList.remove("pressing"));
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+}
+function renderGifts(){
+  const g=$("ggrid");if(!g)return;
+  const sorted=gifts.slice().sort((a,b)=>(a.order||0)-(b.order||0));
+  const done=sorted.filter(x=>x.done).length;
+  const pr=$("gprog");pr.textContent="";
+  if(sorted.length){
+    const t=document.createElement("div");t.textContent=done===sorted.length?"🎉 Everyone’s taken care of!":"🎁 "+done+" of "+sorted.length+" taken care of";
+    const bar=document.createElement("div");bar.className="bar";const fill=document.createElement("i");fill.style.width=Math.round(done/sorted.length*100)+"%";bar.appendChild(fill);
+    pr.append(t,bar);
+  }
+  $("gedit").textContent=gediting?"Done":"Edit people";
+  const sig=(gediting?"E":"N")+"|"+sorted.map(i=>[i.id,i.emoji,i.name,i.hue,i.sat].join("~")).join("|");
+  if(g._sig===sig){
+    sorted.forEach(i=>{
+      const t=Array.from(g.children).find(c=>c.dataset&&c.dataset.id===i.id);if(!t)return;
+      const on=!!(i.done&&!gediting);
+      t.classList.toggle("on",on);
+      const ck=t.querySelector(".ck");
+      if(on&&!ck){const c=document.createElement("span");c.className="ck";c.textContent="✓";t.appendChild(c)}
+      else if(!on&&ck)ck.remove();
+    });
+    return;
+  }
+  g._sig=sig;g.textContent="";
+  if(!sorted.length){const d=document.createElement("div");d.className="empty";d.style.gridColumn="1/-1";d.textContent="No one yet. Add the first person below.";g.appendChild(d);return}
+  sorted.forEach(i=>{
+    const cur=()=>gifts.find(x=>x.id===i.id)||i;
+    const b=document.createElement("button");b.type="button";
+    b.className="tile"+(i.done&&!gediting?" on":"");
+    const hh=Number.isFinite(i.hue)?i.hue:hue(i.name||i.id),kk=Number.isFinite(i.sat)?i.sat:1;
+    b.style.setProperty("--h",hh);b.style.setProperty("--k",kk);tileText(b,hh,kk);
+    const e=document.createElement("span");e.className="e";e.textContent=i.emoji||"🎁";
+    const n=document.createElement("span");n.className="n";n.textContent=i.name;
+    b.dataset.id=i.id;b.append(e,n);
+    if(gediting){
+      const x=document.createElement("span");x.className="x";x.textContent="✎";b.appendChild(x);
+      b.onclick=()=>openEdit(cur());
+    }else{
+      if(i.done){const c=document.createElement("span");c.className="ck";c.textContent="✓";b.appendChild(c)}
+      b.onclick=()=>{
+        const it=cur();it.done=!it.done;sfx(it.done?"on":"off");renderGifts();
+        updateDoc(doc(col,it.id),{done:it.done,at:Date.now(),by:who||""}).catch(err=>say("Couldn’t save: "+err.code));
+      };
+    }
+    attachPress(b);
+    g.appendChild(b);
+  });
+}
+function addGift(){
+  const sp=splitEmoji($("gname").value);const v=sp.name;if(!v)return;
+  sfx("add");
+  addDoc(col,{kind:"gift",name:v,emoji:sp.emoji||gpick,done:false,order:Date.now(),by:who||"",at:Date.now()}).catch(err=>say("Couldn’t add: "+err.code));
+  $("gname").value="";
+}
+$("gadd").onclick=addGift;
+$("gname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addGift()}});
+$("gedit").onclick=()=>{gediting=!gediting;renderGifts()};
+let gResetArmed=false;
+$("greset").onclick=()=>{
+  if(!gResetArmed){gResetArmed=true;$("greset").textContent="Tap again to clear all ✓";setTimeout(()=>{gResetArmed=false;$("greset").textContent="Start a new year"},4000);return}
+  gResetArmed=false;$("greset").textContent="Start a new year";
+  gifts.filter(x=>x.done).forEach(x=>{x.done=false;updateDoc(doc(col,x.id),{done:false}).catch(()=>{})});
+  renderGifts();
+};
 function renderList(){
   const need=items.filter(i=>i.needed).sort((a,b)=>(a.at||0)-(b.at||0));
   const bd=$("bd");bd.textContent=need.length;bd.style.display=need.length?"flex":"none";
@@ -431,7 +517,7 @@ function renderHist(){
     h.appendChild(wrap);
   });
 }
-function render(){renderGrid();renderList();renderHist();updateBadge()}
+function render(){renderGrid();renderList();renderHist();renderGifts();updateBadge()}
 
 function setNeeded(i,v){
   sfx(v?"on":"off");
@@ -513,8 +599,13 @@ const renderAdd=makePicker("picker",()=>pick,e=>setPick(e));
 function setPick(e){pick=e;$("emo").textContent=e;$("picker").classList.remove("show");renderAdd()}
 $("emo").onclick=()=>{const p=$("picker");p.classList.toggle("show");if(p.classList.contains("show"))renderAdd()};
 renderAdd();
+let gpick="🎁";
+const renderGAdd=makePicker("gpicker",()=>gpick,e=>setGPick(e));
+function setGPick(e){gpick=e;$("gemo").textContent=e;$("gpicker").classList.remove("show");renderGAdd()}
+$("gemo").onclick=()=>{const p=$("gpicker");p.classList.toggle("show");if(p.classList.contains("show"))renderGAdd()};
+renderGAdd();
 
-let edItem=null,edEmoji="🛒",delArmed=false,edHue=null,edSat=null;
+let edItem=null,edEmoji="🛒",delArmed=false,edHue=null,edSat=null,edGift=false;
 const HUES=[4,24,45,90,150,175,200,225,265,300,330];
 function curHue(){return edHue!==null?edHue:hue((edItem&&(edItem.name||edItem.id))||"")}
 function renderColors(){
@@ -535,8 +626,11 @@ $("sl-s").oninput=e=>{edSat=Number(e.target.value)/100;if(edHue===null)edHue=cur
 const renderEd0=makePicker("edpicker",()=>edEmoji,e=>{edEmoji=e;renderEd()});
 function renderEd(){renderEd0();if(edItem)renderColors()}
 function openEdit(i){
+  edGift=i.kind==="gift";
+  $("edtitle").textContent=edGift?"Edit person":"Edit tile";
+  $("pv1").querySelector(".n").textContent=edGift?"To do":"Not needed";$("pv2").querySelector(".n").textContent=edGift?"Done":"Needed";
   edItem=i;edEmoji=i.emoji||"🛒";delArmed=false;edHue=Number.isFinite(i.hue)?i.hue:null;edSat=Number.isFinite(i.sat)?i.sat:null;
-  $("ednm").value=i.name||"";$("eddel").textContent="Delete tile";
+  $("ednm").value=i.name||"";$("eddel").textContent=edGift?"Delete person":"Delete tile";
   $("ddE").open=false;$("ddC").open=false;renderEd();renderColors();$("edov").classList.add("show");
 }
 function closeEdit(){$("edov").classList.remove("show");edItem=null}
@@ -660,7 +754,9 @@ if(firebaseConfig.apiKey.startsWith("PASTE")){
   onSnapshot(col,snap=>{
     loaded=true;say("");
     const fromCache=!!(snap.metadata&&snap.metadata.fromCache);
-    const incoming=snap.docs.map(d=>({...d.data(),id:d.id}));
+    const allDocs=snap.docs.map(d=>({...d.data(),id:d.id}));
+    gifts=allDocs.filter(x=>x.kind==="gift");
+    const incoming=allDocs.filter(x=>x.kind!=="gift");
     if(!fromCache){
       if(synced){
         const fresh=incoming.filter(x=>x.needed&&!prevNeeded[x.id]&&x.by&&x.by!==who&&!(snap.docs.find(d=>d.id===x.id).metadata||{}).hasPendingWrites);
