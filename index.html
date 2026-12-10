@@ -1391,6 +1391,16 @@ function sfx(k){
     const c=getAC();if(!c)return;
     const play=()=>{
       const t=c.currentTime+.02;
+      if(cfg.theme==="arcade"){
+        const sq=(f,st,d,vol,f2)=>{const o=c.createOscillator(),g=c.createGain();o.type="square";o.frequency.setValueAtTime(f,t+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+st+d);g.gain.setValueAtTime(.0001,t+st);g.gain.exponentialRampToValueAtTime(Math.max(.0002,(vol||.2)*VS*.5),t+st+.006);g.gain.setValueAtTime(Math.max(.0002,(vol||.2)*VS*.5),t+st+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+st+d);o.connect(g);g.connect(c.destination);o.start(t+st);o.stop(t+st+d+.03)};
+        const click=()=>{const n=c.sampleRate*.02,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=c.createBufferSource();s.buffer=b;const f=c.createBiquadFilter();f.type="highpass";f.frequency.value=1800;const g=c.createGain();g.gain.value=.45*VS;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)};
+        if(k==="on"){click();sq(330,.01,.09,.22,990);sq(1319,.1,.07,.18)}
+        else if(k==="off"){click();sq(880,.01,.13,.2,196)}
+        else if(k==="add"){sq(988,0,.07,.22);sq(1319,.07,.3,.22)}
+        else if(k==="bought"){[523,659,784,1047,1319].forEach((f,i)=>sq(f,i*.055,.09,.2))}
+        else if(k==="alert"){[880,660,880,660].forEach((f,i)=>sq(f,i*.09,.08,.2))}
+        else{click();sq(880,.005,.05,.18)}
+        return}
       const crunch=(heavy)=>{const sr=c.sampleRate;if(!window.__nb){const b=c.createBuffer(1,sr*2,sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;window.__nb=b}
         const nb=window.__nb,out=c.createGain();out.gain.value=1;const cp=c.createDynamicsCompressor();cp.threshold.value=-18;cp.ratio.value=6;out.connect(cp);cp.connect(c.destination);
         const dur=heavy?.26:.13,n=heavy?46:16;
